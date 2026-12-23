@@ -46,9 +46,14 @@ summary{cursor:pointer;font-weight:750;color:var(--navy);min-height:32px;display
 .bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
 #left{font-size:13px;text-align:center;margin:0 0 6px;color:var(--selt);font-weight:650}
 .act{display:flex;gap:7px}.act button{flex:1;min-height:50px}.act .go{flex:1.8}.act button:disabled{background:#e4e9f3;border-color:#e4e9f3;color:#7b869c;cursor:default}
+#instGo{margin-left:auto;flex:none;font-size:14px;padding:6px 11px;color:var(--navy)}
+#inst{position:fixed;inset:0;z-index:9;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:28px 24px;text-align:center;background:radial-gradient(90% 60% at 100% 0,#d3e0f8 0,#ebeff8 100%)}
+#inst img{border-radius:26px;box-shadow:0 10px 28px #0033a02e;margin-bottom:10px}#inst h2{border:0;padding:0;font-size:23px;color:var(--ink)}#inst p{margin:0 0 14px;text-wrap:balance;max-width:320px;font-size:16px;color:var(--muted)}
+#inst ol{margin:0 0 14px;padding:14px 18px 14px 38px;max-width:360px;text-align:left;font-size:16px;line-height:1.5;background:var(--card);border:1px solid var(--line);border-radius:14px}#inst li{padding:4px 0}
+#inst button{width:100%;max-width:360px}#instB{min-height:58px;font-size:18px}#instX{background:none;border:0;color:var(--muted);font-weight:500;text-decoration:underline}
 </style></head><body>
 <header><div class="hd">
- <div class="top"><img data-s1 alt="에스원"><h1 id="ttl">조·석회 보고</h1></div>
+ <div class="top"><img data-s1 alt="에스원"><h1 id="ttl">조·석회 보고</h1><button id="instGo" type="button" hidden>앱 설치</button></div>
  <div class="row"><button id="sA" type="button">조회 · 주간</button><button id="sB" type="button">석회 · 야간</button></div>
  <div class="row"><input id="date" type="date" aria-label="근무 날짜"><button id="now" type="button">지금으로</button></div>
  <div class="wx"><label for="wx" id="wxL">날씨</label><input id="wx" autocomplete="off"><p class="hint" id="wxH" aria-live="polite">날씨를 불러오는 중</p></div>
@@ -76,6 +81,9 @@ summary{cursor:pointer;font-weight:750;color:var(--navy);min-height:32px;display
   <pre id="out"></pre><button id="copyT" type="button" style="width:100%;margin-top:10px">글 복사</button></details></section>
 </main>
 <div class="bar"><div><p id="left" aria-live="polite"></p><div class="act"><button id="copy" type="button">이미지 복사</button><button id="share" type="button" class="go">카톡으로 보내기</button></div></div></div>
+<div id="inst" role="dialog" aria-modal="true" aria-labelledby="instH" hidden><img src="icon-512.png" alt="" width="112" height="112"><h2 id="instH">북서울 조·석회 보고</h2><p id="instT"></p>
+<ol id="steps" hidden></ol><button id="instB" type="button" class="go">앱 설치</button><button id="instX" type="button">설치하지 않고 보기</button></div>
+<script src="install.js?v=1"></script>
 <script src="logo.js"></script>
 <script src="board.js?v=20261223b"></script>
 <script>
@@ -89,6 +97,10 @@ const $=i=>document.getElementById(i),DOW='일월화수목금토',ON=/^(A|AJ|B)$
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const CK=[['health','근무자 건강상태'],['alco','음주측정 상태'],['ear','이어셋 업무폰 페어링'],['box','블랙박스 작동 상태'],['mount','휴대폰 거치대'],['carchk','차량일일점검 체크'],['qr','열쇠QR 실시'],['ready','근무자 준비상태 체크']];
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+/* 설치한 앱은 며칠씩 켜져 있으므로, 고칠 때마다 이 값과 config.json의 ver를 같이 올리면 다시 볼 때 새 화면으로 바뀐다 */
+const VER='20261223d';
+/* PC 카톡은 공유 창으로 받을 수 없어, PC에서는 이미지를 복사해 대화창에 붙여넣는다 */
+const PC=!/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)&&!(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
 let busy=false,C,M={},pref=load('s1-meet-pref',{}),st,date,shift,manual=false,msg=0,W=null;
 
 /* 한국 시각 */
@@ -234,7 +246,7 @@ function draw(){
  $('out').textContent=texts()[f==='s'?0:msg];
  const m=blocks(),t=todo(),bad=CK.some(([k])=>st.ck[k]&&!st.ck[k].ok);
  $('left').textContent=m.length?m.join(' · '):t?`${st.n}명 교대 완료, ${bad?'나머지 항목':'건강·음주·장비'} 이상 없음을 확인했으면 누르세요`:'확인 완료';$('left').style.color=m.length?'':t?'var(--ink)':'var(--ok)';
- $('copy').disabled=$('share').disabled=!!m.length;if(!busy)$('share').textContent=t?'확인하고 카톡 보내기':'카톡으로 보내기';$('copyT').disabled=!!m.length;if(!busy)$('copy').textContent='이미지 복사';showBoard();
+ $('copy').disabled=$('share').disabled=!!m.length;if(!busy)$('share').textContent=PC?(t?'확인하고 이미지 복사':'이미지 복사'):t?'확인하고 카톡 보내기':'카톡으로 보내기';$('copyT').disabled=!!m.length;if(!busy)$('copy').textContent='이미지 복사';$('copy').hidden=PC;showBoard();
 }
 
 /* 조작 */
@@ -267,11 +279,12 @@ const flash=(b,t,ms=1600)=>{busy=true;b.textContent=t;setTimeout(()=>{busy=false
 $('copyT').onclick=async()=>{confirmAll();const t=$('out').textContent;try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();if(!ok)return flash($('copyT'),'복사 실패')}flash($('copyT'),'복사됨')};
 function saveImg(f,b){const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);flash(b,'이미지를 저장했습니다',2600)}
 /* 이미지 복사: PC 카톡에서는 붙여넣기만 하면 된다. 복사가 안 되는 브라우저에서는 저장한다 */
-async function copyImg(b){confirmAll();try{await navigator.clipboard.write([new ClipboardItem({'image/png':boardFile()})]);flash(b,'복사됨')}catch{saveImg(await boardFile(),b)}}
+async function copyImg(b){confirmAll();busy=true;b.textContent='이미지 만드는 중';try{await navigator.clipboard.write([new ClipboardItem({'image/png':boardFile()})]);flash(b,PC?'복사됨, 카톡 대화창에 Ctrl+V':'복사됨',PC?4000:1600)}catch{saveImg(await boardFile(),b)}}
 $('copy').onclick=e=>copyImg(e.currentTarget);
-$('share').onclick=async e=>{const b=e.currentTarget;if(!navigator.canShare)return copyImg(b);confirmAll();const f=await boardFile();if(!navigator.canShare({files:[f]}))return copyImg(b);try{await navigator.share({files:[f]})}catch(x){if(x.name!=='AbortError')saveImg(f,b)}};
-document.addEventListener('visibilitychange',()=>{if(document.hidden||!C)return;const c=current();if(!manual&&(c[0]!==date||c[1]!==shift))openShift(...c);if(!W?.at||Date.now()-W.at>6e5){getWx();readRoster()}});
+$('share').onclick=async e=>{const b=e.currentTarget;if(PC||!navigator.canShare)return copyImg(b);confirmAll();const f=await boardFile();if(!navigator.canShare({files:[f]}))return copyImg(b);try{await navigator.share({files:[f]})}catch(x){if(x.name!=='AbortError')saveImg(f,b)}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden||!C)return;const c=current();if(!manual&&(c[0]!==date||c[1]!==shift))openShift(...c);if(!W?.at||Date.now()-W.at>6e5){getWx();readRoster();newVer()}});
 
+async function newVer(){try{const c=await(await fetch('config.json?t='+Date.now(),{cache:'no-store'})).json();if(!c.ver||c.ver===VER||sessionStorage.getItem('s1-johoe-re')===c.ver)return;sessionStorage.setItem('s1-johoe-re',c.ver);location.reload()}catch{}}
 /* Report 화면은 10MB라 근무표가 든 부분만 받는다. Report가 바뀌었을 때(ver.txt)만 다시 받는다 */
 function parseDuty(t){const i=t.indexOf('/*DUTY_START*/'),j=t.indexOf('/*DUTY_END*/',i);if(i<0||j<0)return null;
  const m={};for(const x of t.slice(i,j).matchAll(/"(\d{4}-\d\d)":(\[\[[\s\S]*?\]\])/g))try{m[x[1]]=JSON.parse(x[2])}catch{return null}
