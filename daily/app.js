@@ -20,7 +20,7 @@
   $('instX').onclick = () => { $('inst').hidden = true; };
   addEventListener('appinstalled', () => { put('s1-app:'); text(`설치했습니다. 이제 홈 화면의 '${name}' 아이콘${card ? '이나 카톡 카드로' : '으로'} 여세요.`); $('instB').hidden = $('steps').hidden = $('instX').hidden = true; });
   /* 카톡 안에서는 설치할 수 없어 기본 브라우저로 넘긴다. 저절로 안 넘어가면 버튼으로 넘긴다 */
-  if (kakao) { text('카톡 안에서는 설치할 수 없습니다. 아래 버튼을 누르면 설치 화면이 열립니다.'); $('instB').textContent = '설치 화면 열기'; $('instB').onclick = out; out(); return; }
+  if (kakao) { text('카톡 안에서는 설치할 수 없습니다. 아래 버튼을 누르면 설치 화면이 열립니다.'); $('instB').textContent = '설치 화면 열기'; $('instB').onclick = out; if (document.readyState === 'complete') out(); else addEventListener('load', () => setTimeout(out, 50)); return; }
   if (has('s1-app:')) text(`이미 설치한 휴대폰입니다. 홈 화면의 '${name}' 아이콘으로 여세요. 지웠다면 다시 설치할 수 있습니다.`);
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; });
   const steps = /iPhone|iPad|iPod/i.test(ua) ? ['사파리에서 이 화면을 엽니다', '아래쪽 공유 버튼을 누릅니다', '홈 화면에 추가를 누릅니다']
