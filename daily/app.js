@@ -9,6 +9,8 @@
   if (window.skipInst) return;
   const kakao = /KAKAOTALK/i.test(ua), out = () => { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href); };
   const text = t => { $('instT').textContent = t; };
+  /* 카톡 카드에서 넘어왔는데(?app=1) 앱이 켜지지 않고 브라우저로 열린 경우: 이미 설치한 폰이면 설치 화면 없이 바로 보고를 보여 준다 */
+  if (!kakao && has('s1-app:') && new URLSearchParams(location.search).has('app')) return;
   let ask = null;
   $('inst').hidden = false;
   $('instX').onclick = () => { $('inst').hidden = true; };
