@@ -69,7 +69,6 @@ summary{cursor:pointer;font-weight:750;color:var(--navy);min-height:32px;display
   <p class="hint">이미지와 간단 양식에서는 ‘우천’, ‘악천후’, ‘강설’이 들어간 줄은 비나 눈이 올 때만 나옵니다.</p>
   <label class="f">1년 미만 신입사원 (쉼표로 구분)<input id="newbies" autocomplete="off"></label>
   <label class="f">실시방법<input id="method" autocomplete="off"></label>
-  <label class="f">서비스 차량 대수<input id="svc" type="number" min="0" max="9" inputmode="numeric"></label>
   <button id="reset" type="button" style="margin-top:12px">공지 · 신입 · 방법을 처음 값으로</button></details></section>
  <section><details><summary>글로 보내야 할 때</summary>
   <div class="row"><button type="button" data-fmt="s">간단 양식</button><button type="button" data-fmt="o">기존 양식</button></div>
@@ -120,9 +119,9 @@ function openShift(d,s){
  date=d;shift=s;st=load(key(),null);
  if(!st){
   const cnt=rows().filter(r=>!isLead(r)&&r.c===s).length,n=s==='A'?5:cnt===5?5:4,x=assign(n);
-  st={n,a:x.a,help:x.help,cnt,done:{},ck:{},lead:rows().filter(r=>isLead(r)&&ON.test(r.c)).map(r=>r.n),leadX:'',relay:null,note:'',wx:'',svc:0};
+  st={n,a:x.a,help:x.help,cnt,done:{},ck:{},lead:rows().filter(r=>isLead(r)&&ON.test(r.c)).map(r=>r.n),leadX:'',relay:null,note:'',wx:''};
  }
- for(const[i,k]of[['ldX','leadX'],['note','note'],['svc','svc']])$(i).value=st[k];
+ for(const[i,k]of[['ldX','leadX'],['note','note']])$(i).value=st[k];
  msg=0;draw();
 }
 const keep=()=>{save(key(),st);draw()};
@@ -174,24 +173,24 @@ function texts(){
  const nm=shift==='A'?'조회':'석회',ju=shift==='A'?'주간':'야간',md=`${+date.slice(5,7)}/${+date.slice(8)}(${dow(date)})`,n=st.n,ns=P('notices').split('\n').map(s=>s.trim()).filter(Boolean),nb=P('newbies').trim();
  if((pref.fmt||'s')==='s'){
   const use=ns.filter(s=>isWet()||!/우천|악천후|강설/.test(s));
-  return[[`[${C.branch}지사 ${nm} 완료 보고]`,`■ ${md} ${ju} ${n}명 · 출동 ${n}대, 서비스 ${st.svc}대`,`■ 주관 : ${leadTxt()} (${P('method')})`,`■ 날씨 : ${wxText()}`,'■ 근무자',...carLines(),
+  return[[`[${C.branch}지사 ${nm} 완료 보고]`,`■ ${md} ${ju} ${n}명 · 서비스 ${n}대`,`■ 주관 : ${leadTxt()} (${P('method')})`,`■ 날씨 : ${wxText()}`,'■ 근무자',...carLines(),
    `■ 건강·음주측정 : ${group(['health','alco'],'양호')}`,`■ 이어셋·블랙박스·거치대 : ${group(['ear','box','mount'],n+'대 이상무')}`,`■ 차량점검·열쇠QR·준비상태 : ${group(['carchk','qr','ready'],'완료')}`,
    `■ 특이사항 : ${st.note.trim()||'없음'}`,...(use.length?['■ 공지',...use.map(s=>'*'+s)]:[]),...(nb?[`■ 1년미만 신입 : ${nb}`]:[]),`■ 심야 릴레이콜(${md2(relayDay())} 야간) : ${relay()?relay()+' '+C.memberTitle:''}`].map(s=>s.trimEnd()).join('\n')];
  }
  const it=(k,label,good)=>{const v=st.ck[k];return label+(v&&!v.ok?' : '+val(k):'')};
  return[[`${C.branch} 조,석회 실시`,it('carchk','1)차량일일점검 체크'),it('qr','2)열쇠QR실시'),it('ready','3)근무자준비상태체크'),'',`${date.replaceAll('-','.')}일 ${dow(date)}요일 ${ju}`,...carLines()].join('\n'),
-  [`[${C.branch}지사 ${nm} 완료 보고]`,`■ ${md} ${ju} 근무자 ${n}명`,`■ ${nm} 주관자 : ${leadTxt()}`,`■ 실시방법 : ${P('method')}`,'■ 근무차량 현황',`• 출동 ${n}대, 서비스 ${st.svc}대`,
+  [`[${C.branch}지사 ${nm} 완료 보고]`,`■ ${md} ${ju} 근무자 ${n}명`,`■ ${nm} 주관자 : ${leadTxt()}`,`■ 실시방법 : ${P('method')}`,'■ 근무차량 현황',`• 서비스 ${n}대`,
    `■ 근무자 건강상태 : ${val('health','양호')}`,`■ 음주측정 상태 : ${val('alco','양호')}`,`■ 이어셋 업무폰 페어링: ${val('ear',n+'대 이상무')}`,`■ 블랙박스 작동 상태: ${val('box',n+'대 이상무')}`,`■ 휴대폰 거치대: ${val('mount',n+'대 이상무')}`,
    `■ 지역날씨 : ${wxText()}`,`■ 특이사항 : ${st.note.trim()}`,'■ 공지 및 교육 내용',...ns.map(s=>'*'+s),'',...(nb?['■ 1년미만 신입사원 :',nb+C.memberTitle]:[]),'■ 심야시간 릴레이콜 주관자',`• 주관자 ${relay()?relay()+' '+C.memberTitle:''}`].map(s=>s.trimEnd()).join('\n')];
 }
-/* 카톡에 보내는 이미지 */
+/* 카톡에 보내는 이미지. 출동과 서비스는 같은 말이라 '서비스 N대'로만 적는다(사용자 지시) */
 const SHORT={health:'건강상태',alco:'음주측정',ear:'이어셋 페어링',box:'블랙박스',mount:'휴대폰 거치대',carchk:'차량 일일점검',qr:'열쇠 QR',ready:'근무 준비상태'};
 function boardData(){
  const nm=shift==='A'?'조회':'석회',ju=shift==='A'?'주간':'야간',nb=P('newbies').split(/[,.\s]+/).filter(Boolean),bad=CK.some(([k])=>st.ck[k]&&!st.ck[k].ok),nt=st.note.trim();
  return{title:nm+' 완료 보고',sub:C.branch+'지사 서비스파트',head:`${ju} 근무 교대`,date:`${+date.slice(5,7)}월 ${+date.slice(8)}일`,dow:dow(date)+'요일',shift:ju,n:st.n,area:C.weather.name,wx:wxText(),temp:st.wx?null:wxInfo().t,
   state:bad?'bad':todo()?'wait':'ok',cars:C.cars.filter(c=>st.a[c]||st.n===5).map(c=>({no:c,name:st.a[c],done:!!(st.a[c]&&st.done[c]),tag:nb.includes(st.a[c])?'신입':''})),
   checks:CK.map(([k])=>({t:SHORT[k],ok:st.ck[k]?st.ck[k].ok:null,memo:st.ck[k]?.t})),
-  info:[[nm+' 주관',[leadTxt().replaceAll(',',', '),P('method')].filter(Boolean).join(' · ')],...(st.svc?[['근무 차량',`출동 ${st.n}대, 서비스 ${st.svc}대`]]:[]),['심야 릴레이콜',relay()?`${relay()} ${C.memberTitle} (${md2(relayDay())} 야간)`:''],...(nb.length?[['1년 미만 신입',nb.join(', ')]]:[]),['특이사항',nt||'없음']],
+  info:[[nm+' 주관',[leadTxt().replaceAll(',',', '),P('method')].filter(Boolean).join(' · ')],['근무 차량',`서비스 ${st.n}대`],['심야 릴레이콜',relay()?`${relay()} ${C.memberTitle} (${md2(relayDay())} 야간)`:''],...(nb.length?[['1년 미만 신입',nb.join(', ')]]:[]),['특이사항',nt||'없음']],
   notices:P('notices').split('\n').map(s=>s.trim()).filter(s=>s&&(isWet()||!/우천|악천후|강설/.test(s)))}}
 const ready=MeetBoard.fonts(),toBlob=c=>new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(Error('image')),'image/png'));
 let bT=0,bN=0,bUrl='';
@@ -261,7 +260,7 @@ $('date').onchange=e=>{if(e.target.value){manual=true;openShift(e.target.value,s
 $('now').onclick=()=>{manual=false;openShift(...current())};
 $('wx').oninput=e=>{st.wx=e.target.value.trim();keep()};$('wx').onblur=()=>draw();
 $('ldX').oninput=e=>{st.leadX=e.target.value;keep()};$('note').oninput=e=>{st.note=e.target.value;keep()};
-$('svc').oninput=e=>{st.svc=Math.max(0,+e.target.value||0);keep()};$('relay').onchange=e=>{st.relay=e.target.value||null;keep()};
+$('relay').onchange=e=>{st.relay=e.target.value||null;keep()};
 for(const k of['notices','newbies','method'])$(k).oninput=e=>{pref[k]=e.target.value;save('s1-meet-pref',pref);draw()};
 $('reset').onclick=()=>{for(const k of['notices','newbies','method'])delete pref[k];save('s1-meet-pref',pref);draw()};
 const flash=(b,t,ms=1600)=>{busy=true;b.textContent=t;setTimeout(()=>{busy=false;$('copyT').textContent='글 복사';draw()},ms)};

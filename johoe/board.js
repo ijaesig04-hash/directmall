@@ -1,6 +1,6 @@
 /* 카톡방에 올라가는 조·석회 보고 이미지. 일일 업무보고(report 저장소 daily.html의 paint)와 같은 에스원 양식을 쓴다:
    연한 회청색 바탕, 흰 카드, 남파랑 강조, 소제목 옆 세로줄, 알약 태그. 빨강은 이상이 있을 때만.
-   d = {title, sub, date:'12월 23일', dow:'수요일', shift:'야간', n, svc, wx, temp, state:'ok'|'bad'|'wait',
+   d = {title, sub, date:'12월 23일', dow:'수요일', shift:'야간', n, wx, temp, state:'ok'|'bad'|'wait',
         cars:[{no,name,tag,done}], checks:[{t,ok:true|false|null,memo}], info:[[이름,값]], note, notices:[]} */
 const MeetBoard=(()=>{
 'use strict';
