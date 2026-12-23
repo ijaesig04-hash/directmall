@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#ebeff8"><meta name="color-scheme" content="light">
-<title>북서울 일일보고</title><meta property="og:title" content="북서울 일일보고"><meta property="og:description" content="비밀번호를 넣으면 최신 보고를 볼 수 있습니다"><meta property="og:image" content="https://ijaesig04-hash.github.io/report/daily-og.png">
+<title>북서울 일일보고</title><meta property="og:title" content="북서울 일일보고"><meta property="og:description" content="비밀번호를 넣으면 최신 보고를 볼 수 있습니다"><meta property="og:image" content="https://ijaesig04-hash.github.io/directmall/daily-view/og.png">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="stylesheet" href="../daily/app.css"></head>
 <body data-name="일일보고">
 <!-- 화면 본체는 report 저장소의 daily-view.html. 여기는 휴대폰에 앱으로 설치하기 위한 껍데기다.
      /report/ 안에 두면 이미 설치된 북서울 Report 앱의 일부로 취급되어 따로 설치되지 않아서 주소를 나눴다. -->
-<div id="inst" hidden><img src="icon-192.png" alt="" width="40" height="40"><span id="instT">휴대폰에 앱으로 설치할 수 있습니다.</span><button id="instB">앱 설치</button></div>
 <iframe id="app" src="/report/daily-view.html" title="북서울 일일보고" allow="web-share; clipboard-write"></iframe>
-<dialog id="how"><h1>앱으로 설치하기</h1><ol id="steps"></ol><p>이미 설치했다면 홈 화면의 <b>일일보고</b> 아이콘으로 여세요.</p><button id="howX">확인</button></dialog>
+<main id="inst" hidden><img src="icon-512.png" alt="" width="112" height="112"><h1>북서울 일일보고</h1><p id="instT">버튼 한 번이면 설치됩니다. 비밀번호는 처음 한 번만 넣으면 됩니다.</p>
+<ol id="steps" hidden></ol><button id="instB">앱 설치</button><button id="instX">설치하지 않고 보기</button></main>
 <script src="../daily/app.js"></script></body></html>

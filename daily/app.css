@@ -4,7 +4,9 @@
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
 body{display:flex;flex-direction:column;background:#ebeff8;color:#0f1827;font:500 15px/1.45 Pret,system-ui,sans-serif;word-break:keep-all}
 iframe{flex:1;min-height:0;width:100%;border:0;display:block}
-#inst{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#fbfcff;border-bottom:1px solid #dbe2ef}#inst img{border-radius:10px}#inst span{flex:1}
+#inst{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:28px 24px;text-align:center;background:radial-gradient(90% 60% at 100% 0,#d3e0f8 0,#ebeff8 100%)}
+#inst img{border-radius:26px;box-shadow:0 10px 28px #0033a02e;margin-bottom:10px}h1{margin:0;font-size:23px;line-height:1.3}#inst p{margin:0 0 14px;text-wrap:balance;max-width:320px;font-size:16px;color:#56617a}
+#inst ol{margin:0 0 14px;padding:14px 18px 14px 38px;text-align:left;font-size:16px;line-height:2;background:#fbfcff;border:1px solid #dbe2ef;border-radius:14px}
+#inst button{width:100%;max-width:360px}#instB{min-height:58px;font-size:18px}#instX{background:none;color:#56617a;font-weight:500;text-decoration:underline}
 button{font:700 15px Pret,system-ui,sans-serif;min-height:44px;padding:0 16px;border:0;border-radius:11px;background:linear-gradient(100deg,#0033a0,#1a4fc0);color:#fff;white-space:nowrap}
 :focus-visible{outline:2px solid #0033a0;outline-offset:2px}
-dialog{border:0;border-radius:16px;width:min(90vw,420px);padding:20px;color:inherit}dialog::backdrop{background:#0f182799}dialog h1{margin:0 0 8px;font-size:19px}dialog ol{margin:0;padding-left:22px;line-height:1.9}dialog p{margin:12px 0;font-size:14px;color:#56617a}dialog button{width:100%}
