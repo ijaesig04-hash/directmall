@@ -1,0 +1,66 @@
+/* 카톡방에 올라가는 조·석회 보고 이미지. 일일 업무보고(report 저장소 daily.html의 paint)와 같은 에스원 양식을 쓴다:
+   연한 회청색 바탕, 흰 카드, 남파랑 강조, 소제목 옆 세로줄, 알약 태그. 빨강은 이상이 있을 때만.
+   d = {title, sub, date:'12월 23일', dow:'수요일', shift:'야간', n, svc, wx, temp, state:'ok'|'bad'|'wait',
+        cars:[{no,name,tag,done}], checks:[{t,ok:true|false|null,memo}], info:[[이름,값]], note, notices:[]} */
+const MeetBoard=(()=>{
+'use strict';
+const W=1080,M=36,X=M+44,XR=W-M-44,F="Pret,system-ui,'Noto Sans KR',sans-serif",INK='#0f1827',SUB='#56617a',MUTE='#8791a6',OK='#1a7348',WARN='#a04f12',RED='#d92d20',BLUE='#0033a0',LINE='#dbe2ef',CARD='#fbfcff',BG='#ebeff8';
+const fonts=()=>Promise.race([Promise.all([S1LOGO.decode(),...[500,700,800].map(w=>document.fonts.load(`${w} 40px Pret`,'가1'))]),new Promise(r=>setTimeout(r,4000))]).catch(()=>{});
+function draw(d){const c=document.createElement('canvas');c.width=W;c.height=10;const h=paint(c.getContext('2d'),d,10);c.height=h;paint(c.getContext('2d'),d,h);return c}
+function paint(g,d,H){
+ const font=(z,w)=>{g.font=`${w} ${z}px ${F}`;g.letterSpacing=(w>=700&&z>=40?-z*.03:-z*.01).toFixed(1)+'px'};
+ const box=(x,y,w,h,r,f)=>{g.fillStyle=f;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()};
+ const line=(x,y,w,h,r,c)=>{g.strokeStyle=c;g.lineWidth=2;g.beginPath();g.roundRect(x+1,y+1,w-2,h-2,r-1);g.stroke()};
+ const card=(y,h,f=CARD)=>{g.save();g.shadowColor='#0033a01f';g.shadowBlur=36;g.shadowOffsetY=12;box(M,y,W-2*M,h,30,f);g.restore();line(M,y,W-2*M,h,30,LINE)};
+ const put=(t,x,y,z,w,f,al='left')=>{font(z,w);g.fillStyle=f;g.textAlign=al;g.fillText(t,x,y);return g.measureText(t).width};
+ const wide=(t,z,w)=>{font(z,w);return g.measureText(t).width};
+ const wrap=(t,z,w,max)=>{font(z,w);const L=[];let s='';for(const word of t.split(/\s+/)){const n=s?s+' '+word:word;if(g.measureText(n).width<=max){s=n;continue}if(s)L.push(s);s='';for(const ch of word){if(g.measureText(s+ch).width>max){L.push(s);s=''}s+=ch}}L.push(s);return L};
+ const head=(t,y)=>{box(X,y-27,5,34,2,BLUE);put(t,X+20,y,32,700,BLUE)};
+ const tick=(cx,cy,r,c='#fff',lw=r*.22)=>{g.strokeStyle=c;g.lineWidth=lw;g.lineCap=g.lineJoin='round';g.beginPath();g.moveTo(cx-r*.42,cy+r*.03);g.lineTo(cx-r*.11,cy+r*.33);g.lineTo(cx+r*.44,cy-r*.3);g.stroke()};
+ /* 톱니 모양 확인 배지 (일일 업무보고의 '아주 좋아요' 배지와 같은 모양) */
+ const badge=(cx,cy,r,a,b,mark)=>{const q=g.createLinearGradient(cx-r,cy-r,cx+r,cy+r);q.addColorStop(0,a);q.addColorStop(1,b);g.fillStyle=q;g.beginPath();for(let k=0;k<=96;k++){const t=k/96*2*Math.PI,R=r+r*.07*Math.cos(t*12);g.lineTo(cx+R*Math.cos(t),cy+R*Math.sin(t))}g.fill();tick(cx,cy,r,mark)};
+ const sky=(cx,cy,t)=>{const wet=/비|뇌우|소나기/.test(t),snow=/눈/.test(t),fog=/안개/.test(t),cloud=wet||snow||fog||/흐림|구름/.test(t);
+  if(!cloud||/구름/.test(t)){const sx=cloud?cx+9:cx,sy=cloud?cy-8:cy,r=cloud?9:12;g.fillStyle=g.strokeStyle='#f5a524';g.beginPath();g.arc(sx,sy,r,0,7);g.fill();g.lineWidth=3.5;g.lineCap='round';for(let k=0;k<8;k++){const a=k*Math.PI/4;g.beginPath();g.moveTo(sx+(r+5)*Math.cos(a),sy+(r+5)*Math.sin(a));g.lineTo(sx+(r+9)*Math.cos(a),sy+(r+9)*Math.sin(a));g.stroke()}}
+  if(cloud){const y=wet||snow||fog?cy-5:cy+3;g.fillStyle='#7f93bd';g.beginPath();g.arc(cx-9,y+3,8,0,7);g.arc(cx+1,y-4,11,0,7);g.arc(cx+11,y+3,8,0,7);g.fill();g.fillRect(cx-9,y+2,20,9);
+   g.strokeStyle=g.fillStyle='#3f74d8';g.lineWidth=3.5;g.lineCap='round';for(const k of[-9,1,11]){g.beginPath();if(snow){g.arc(cx+k,cy+17,3,0,7);g.fill()}else if(wet){g.moveTo(cx+k+2,cy+12);g.lineTo(cx+k-2,cy+20);g.stroke()}}
+   if(fog){g.strokeStyle='#7f93bd';g.beginPath();g.moveTo(cx-15,cy+15);g.lineTo(cx+17,cy+15);g.stroke()}}};
+ g.textBaseline='alphabetic';g.fillStyle=BG;g.fillRect(0,0,W,H);
+
+ /* 제목 카드 */
+ const hg=g.createRadialGradient(W-M,36,10,W-M,36,760);hg.addColorStop(0,'#d6e2f8');hg.addColorStop(1,CARD);card(36,392,hg);
+ g.save();g.beginPath();g.roundRect(X,74,136,89,10);g.clip();g.drawImage(S1LOGO,X,74,136,89);g.restore();
+ put(d.title,X+158,114,42,800,INK);put(d.sub,X+158,154,30,500,SUB);
+ const dw=put(d.date,X-3,262,84,800,INK);put(d.dow,X+14+dw,262,40,500,SUB);
+ let px=X;const pill=(n,v,icon)=>{const a=wide(n,32,500),b=wide(v,40,800),i=icon?48:0,pw=a+b+i+76,q=g.createLinearGradient(px,310,px+pw,386);q.addColorStop(0,'#fff');q.addColorStop(.45,'#eef3fe');q.addColorStop(1,'#c3d5f9');
+  box(px,310,pw,76,38,q);line(px,310,pw,76,38,'#c6d4f0');if(icon)sky(px+50,348,v);put(n,px+32+i,360,32,500,SUB);put(v,px+a+i+46,363,40,800,BLUE);px+=pw+16};
+ pill(d.shift+' 근무',d.n+'대');if(d.wx)pill(d.area,d.wx+(d.temp==null?'':` ${d.temp}℃`),true);
+ let y=452;
+
+ /* 결론 한 줄 */
+ if(d.state==='bad'){const bad=d.checks.filter(c=>c.ok===false),L=bad.map(c=>wrap(`${c.t}${c.memo?' : '+c.memo:''}`,38,700,XR-X)),h=112+L.reduce((a,l)=>a+l.length*52+8,0);
+  box(M,y,W-2*M,h,30,'#fff1ef');g.strokeStyle=RED;g.lineWidth=4;g.beginPath();g.roundRect(M+2,y+2,W-2*M-4,h-4,28);g.stroke();put(`이상 ${bad.length}건`,X,y+70,42,800,RED);put('확인 및 조치 필요',XR,y+68,30,500,SUB,'right');
+  let yy=y+130;for(const l of L){for(const t of l){put(t,X,yy,38,700,INK);yy+=52}yy+=8}y+=h+24}
+ else{const ok=d.state==='ok',q=g.createLinearGradient(M,y,W-M,y);q.addColorStop(0,BLUE);q.addColorStop(1,'#1a4fc0');box(M,y,W-2*M,148,30,q);
+  put(d.head,X,y+58,30,700,'#ffe04a');put(ok?'교대 완료, 전원 이상 없음':'확인 후 보내면 결과가 표시됩니다',X,y+112,46,700,'#fff');if(ok)badge(XR-42,y+74,42,'#fff','#e3ecff',BLUE);y+=172}
+
+ /* 근무자: 폰에서 한눈에 들어오도록 두 줄로 */
+ {const rh=88,cw=(XR-X-48)/2,n=Math.ceil(d.cars.length/2),h=116+n*rh;card(y,h);head('근무자',y+72);put(`${d.cars.filter(c=>c.done).length} / ${d.n}명 완료`,XR,y+72,30,500,SUB,'right');
+  g.fillStyle=LINE;g.fillRect(W/2-1,y+116,2,n*rh-24);
+  d.cars.forEach((c,i)=>{const x=X+(i%2)*(cw+48),yy=y+104+(i>>1)*rh,xr=x+cw;if(i>1){g.fillStyle=LINE;g.fillRect(x,yy-2,cw,2)}
+   box(x,yy+16,122,52,26,'#e4ebfa');put(c.no+'호',x+61,yy+54,34,800,BLUE,'center');
+   const nw=put(c.name||'미정',x+140,yy+57,44,700,c.name?INK:MUTE);if(c.tag){const w=wide(c.tag,26,700)+28,tx=x+154+nw;box(tx,yy+21,w,42,21,'#faf0e6');line(tx,yy+21,w,42,21,'#ecd3ba');put(c.tag,tx+w/2,yy+51,26,700,WARN,'center')}
+   if(c.done)badge(xr-22,yy+42,21,'#34b978','#147a47','#fff');else{g.strokeStyle='#c3ccdd';g.lineWidth=4;g.beginPath();g.arc(xr-22,yy+42,19,0,7);g.stroke()}});y+=h+24}
+
+ /* 점검 결과: 한 줄에 세 개 */
+ {const n=Math.ceil(d.checks.length/3),h=116+n*66,tw=(XR-X)/3;card(y,h);head('점검 결과',y+72);
+  d.checks.forEach((c,i)=>{const x=X+(i%3)*(tw+8),yy=y+148+Math.floor(i/3)*66,cx=x+19,cy=yy-12;
+   if(c.ok)badge(cx,cy,19,'#34b978','#147a47','#fff');else{g.strokeStyle=c.ok===false?RED:'#c3ccdd';g.lineWidth=4;g.beginPath();g.arc(cx,cy,17,0,7);g.stroke();if(c.ok===false){box(cx-2.5,cy-10,5,12,2,RED);box(cx-2.5,cy+5,5,5,2,RED)}}
+   put(c.t,x+50,yy,36,500,c.ok===false?RED:c.ok?INK:MUTE)});y+=h+24}
+
+ /* 근무 정보 */
+ {const kw=Math.max(...d.info.map(i=>wide(i[0],34,500)))+36,R=d.info.map(i=>[i[0],wrap(i[1],38,700,XR-X-kw)]),h=48+R.reduce((a,r)=>a+r[1].length*50+16,0);card(y,h);let yy=y+70;for(const [k,L] of R){put(k,X,yy,34,500,SUB);for(const t of L){put(t,X+kw,yy,38,700,INK);yy+=50}yy+=16}y+=h+24}
+
+ /* 공지 */
+ if(d.notices.length){const L=d.notices.map(t=>wrap(t,36,500,XR-X-30)),h=122+L.reduce((a,l)=>a+l.length*48+10,0);card(y,h);head('공지 및 교육',y+72);let yy=y+136;for(const l of L){box(X+4,yy-17,10,10,5,BLUE);for(const t of l){put(t,X+30,yy,36,500,INK);yy+=48}yy+=10}y+=h+24}
+ return Math.ceil(y+12)}
+return{draw,fonts}})();

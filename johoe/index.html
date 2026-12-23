@@ -6,9 +6,13 @@
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <title>조·석회 보고</title>
 <style>
+@font-face{font-family:Pret;font-weight:500;src:url(fonts/Pretendard-Medium.subset.woff2) format('woff2')}
+@font-face{font-family:Pret;font-weight:700;src:url(fonts/Pretendard-Bold.subset.woff2) format('woff2')}
+@font-face{font-family:Pret;font-weight:800;src:url(fonts/Pretendard-ExtraBold.subset.woff2) format('woff2')}
+#board{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
 :root{--navy:#0033a0;--ink:#0f1827;--muted:#56617a;--line:#dbe2ef;--bg:#ebeff8;--card:#fbfcff;--soft:#ebeffa;--red:#d92d20;--sel:#faf0e6;--selb:#e3b98f;--selt:#96480f;--ok:#1a7348;--oks:#e9f6ef}
 *{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;font:15px/1.5 system-ui,-apple-system,'Noto Sans KR','Malgun Gothic',sans-serif;color:var(--ink);background:var(--bg);word-break:keep-all;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+body{margin:0;font:15px/1.5 Pret,system-ui,-apple-system,'Noto Sans KR','Malgun Gothic',sans-serif;color:var(--ink);background:var(--bg);word-break:keep-all;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;touch-action:manipulation;background:#fff;border:1px solid var(--line);border-radius:10px;font-weight:650;min-height:44px;padding:6px 12px}
 input,select,textarea{background:#fff;border:1px solid var(--line);border-radius:9px;padding:9px;width:100%;min-width:0;font-size:16px;min-height:44px}
@@ -57,25 +61,28 @@ summary{cursor:pointer;font-weight:750;color:var(--navy);min-height:32px;display
   <label class="f"><span id="rlL"></span><select id="relay"></select></label>
   <label class="f">특이사항<input id="note" autocomplete="off" placeholder="없으면 비워 두세요"></label></section>
  <section><details id="ckD"><summary>건강 · 음주 · 장비에 이상이 있을 때</summary><div id="cks"></div></details></section>
- <section><div class="sh"><h2>카톡에 올라갈 글</h2></div>
-  <div class="row" style="margin:0"><button type="button" data-fmt="s">간단 양식</button><button type="button" data-fmt="o">기존 양식</button></div>
-  <div class="row" id="oRow"><button type="button" data-msg="0">교대 완료 현황</button><button type="button" data-msg="1">완료 보고</button></div>
-  <pre id="out"></pre></section>
+ <section><div class="sh"><h2>카톡에 올라갈 보고</h2></div><img id="board" alt="카톡에 올라갈 조·석회 보고 이미지"></section>
  <section><details id="setD"><summary>주관자 · 공지 · 신입사원</summary>
   <p class="f" id="ldT" style="margin-bottom:4px">주관자</p><div class="chips" id="lds"></div>
   <label class="f">주관자 직접 입력<input id="ldX" autocomplete="off" placeholder="명단에 없을 때만"></label>
   <label class="f">공지 및 교육 내용 (한 줄에 하나)<textarea id="notices" rows="6"></textarea></label>
-  <p class="hint">간단 양식에서는 ‘우천’, ‘악천후’, ‘강설’이 들어간 줄은 비나 눈이 올 때만 나옵니다.</p>
+  <p class="hint">이미지와 간단 양식에서는 ‘우천’, ‘악천후’, ‘강설’이 들어간 줄은 비나 눈이 올 때만 나옵니다.</p>
   <label class="f">1년 미만 신입사원 (쉼표로 구분)<input id="newbies" autocomplete="off"></label>
   <label class="f">실시방법<input id="method" autocomplete="off"></label>
   <label class="f">서비스 차량 대수<input id="svc" type="number" min="0" max="9" inputmode="numeric"></label>
   <button id="reset" type="button" style="margin-top:12px">공지 · 신입 · 방법을 처음 값으로</button></details></section>
+ <section><details><summary>글로 보내야 할 때</summary>
+  <div class="row"><button type="button" data-fmt="s">간단 양식</button><button type="button" data-fmt="o">기존 양식</button></div>
+  <div class="row" id="oRow"><button type="button" data-msg="0">교대 완료 현황</button><button type="button" data-msg="1">완료 보고</button></div>
+  <pre id="out"></pre><button id="copyT" type="button" style="width:100%;margin-top:10px">글 복사</button></details></section>
 </main>
-<div class="bar"><div><p id="left" aria-live="polite"></p><div class="act"><button id="copy" type="button">복사</button><button id="share" type="button" class="go">카톡으로 보내기</button></div></div></div>
+<div class="bar"><div><p id="left" aria-live="polite"></p><div class="act"><button id="copy" type="button">이미지 복사</button><button id="share" type="button" class="go">카톡으로 보내기</button></div></div></div>
 <script src="logo.js"></script>
+<script src="board.js?v=20261223b"></script>
 <script>
 /* 조·석회 보고. 북서울 Report와 별개인 화면이다(사용자 지시: Report에 메뉴·화면을 넣지 않는다).
    근무표만 Report 화면(DUTY)에서 읽어 온다. 못 읽으면 마지막으로 읽은 것, 그것도 없으면 duty.json. 지사별 설정은 config.json.
+   카톡에는 board.js가 그린 이미지 한 장을 보낸다(사용자 지시: 일일 업무보고처럼 에스원 느낌으로). 글은 예비용.
    확인 결과(완료·이상 없음)는 사람이 눌러야만 들어간다. 자동으로 '양호'를 채우지 않는다.
    릴레이콜 주관자: 조회에는 전날 야간 최선임, 석회에는 당일 야간 최선임(사용자 지시). */
 {
@@ -83,7 +90,7 @@ const $=i=>document.getElementById(i),DOW='일월화수목금토',ON=/^(A|AJ|B)$
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const CK=[['health','근무자 건강상태'],['alco','음주측정 상태'],['ear','이어셋 업무폰 페어링'],['box','블랙박스 작동 상태'],['mount','휴대폰 거치대'],['carchk','차량일일점검 체크'],['qr','열쇠QR 실시'],['ready','근무자 준비상태 체크']];
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-let C,M={},pref=load('s1-meet-pref',{}),st,date,shift,manual=false,msg=0,W=null;
+let busy=false,C,M={},pref=load('s1-meet-pref',{}),st,date,shift,manual=false,msg=0,W=null;
 
 /* 한국 시각 */
 const kst=(t=Date.now())=>new Date(t+9*36e5).toISOString();
@@ -150,7 +157,7 @@ function wxInfo(){
   const T=R.map(k=>W.h.temperature_2m[k]).filter(v=>v!=null),r=R.find(k=>W.h.weather_code[k]>=51);
   if(T.length)h+=` · 근무 중 최저 ${Math.round(Math.min(...T))}℃`;
   if(r!=null){wet=true;h+=` · ${+W.h.time[r].slice(11,13)}시경 ${word(W.h.weather_code[r])} 예보`}}
- return{w:word(code),h,wet};
+ return{w:word(code),h,wet,t:Math.round(t)};
 }
 const wxText=()=>st.wx||wxInfo().w;
 const isWet=()=>st.wx?/비|눈|뇌우|소나기|진눈/.test(st.wx):!!wxInfo().wet;
@@ -177,6 +184,20 @@ function texts(){
    `■ 근무자 건강상태 : ${val('health','양호')}`,`■ 음주측정 상태 : ${val('alco','양호')}`,`■ 이어셋 업무폰 페어링: ${val('ear',n+'대 이상무')}`,`■ 블랙박스 작동 상태: ${val('box',n+'대 이상무')}`,`■ 휴대폰 거치대: ${val('mount',n+'대 이상무')}`,
    `■ 지역날씨 : ${wxText()}`,`■ 특이사항 : ${st.note.trim()}`,'■ 공지 및 교육 내용',...ns.map(s=>'*'+s),'',...(nb?['■ 1년미만 신입사원 :',nb+C.memberTitle]:[]),'■ 심야시간 릴레이콜 주관자',`• 주관자 ${relay()?relay()+' '+C.memberTitle:''}`].map(s=>s.trimEnd()).join('\n')];
 }
+/* 카톡에 보내는 이미지 */
+const SHORT={health:'건강상태',alco:'음주측정',ear:'이어셋 페어링',box:'블랙박스',mount:'휴대폰 거치대',carchk:'차량 일일점검',qr:'열쇠 QR',ready:'근무 준비상태'};
+function boardData(){
+ const nm=shift==='A'?'조회':'석회',ju=shift==='A'?'주간':'야간',nb=P('newbies').split(/[,.\s]+/).filter(Boolean),bad=CK.some(([k])=>st.ck[k]&&!st.ck[k].ok),nt=st.note.trim();
+ return{title:nm+' 완료 보고',sub:C.branch+'지사 서비스파트',head:`${ju} 근무 교대`,date:`${+date.slice(5,7)}월 ${+date.slice(8)}일`,dow:dow(date)+'요일',shift:ju,n:st.n,area:C.weather.name,wx:wxText(),temp:st.wx?null:wxInfo().t,
+  state:bad?'bad':todo()?'wait':'ok',cars:C.cars.filter(c=>st.a[c]||st.n===5).map(c=>({no:c,name:st.a[c],done:!!(st.a[c]&&st.done[c]),tag:nb.includes(st.a[c])?'신입':''})),
+  checks:CK.map(([k])=>({t:SHORT[k],ok:st.ck[k]?st.ck[k].ok:null,memo:st.ck[k]?.t})),
+  info:[[nm+' 주관',[leadTxt().replaceAll(',',', '),P('method')].filter(Boolean).join(' · ')],...(st.svc?[['근무 차량',`출동 ${st.n}대, 서비스 ${st.svc}대`]]:[]),['심야 릴레이콜',relay()?`${relay()} ${C.memberTitle} (${md2(relayDay())} 야간)`:''],...(nb.length?[['1년 미만 신입',nb.join(', ')]]:[]),['특이사항',nt||'없음']],
+  notices:P('notices').split('\n').map(s=>s.trim()).filter(s=>s&&(isWet()||!/우천|악천후|강설/.test(s)))}}
+const ready=MeetBoard.fonts(),toBlob=c=>new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(Error('image')),'image/png'));
+let bT=0,bN=0,bUrl='';
+function showBoard(){clearTimeout(bT);bT=setTimeout(async()=>{await ready;const n=++bN,b=await toBlob(MeetBoard.draw(boardData()));if(n!==bN)return;if(bUrl)URL.revokeObjectURL(bUrl);$('board').src=bUrl=URL.createObjectURL(b)},120)}
+async function boardFile(){await ready;return new File([await toBlob(MeetBoard.draw(boardData()))],`${date}_${shift==='A'?'조회':'석회'}보고.png`,{type:'image/png'})}
+
 /* 채워야 보낼 수 있는 것 */
 function blocks(){
  const m=[];
@@ -214,7 +235,7 @@ function draw(){
  $('out').textContent=texts()[f==='s'?0:msg];
  const m=blocks(),t=todo(),bad=CK.some(([k])=>st.ck[k]&&!st.ck[k].ok);
  $('left').textContent=m.length?m.join(' · '):t?`${st.n}명 교대 완료, ${bad?'나머지 항목':'건강·음주·장비'} 이상 없음을 확인했으면 누르세요`:'확인 완료';$('left').style.color=m.length?'':t?'var(--ink)':'var(--ok)';
- $('copy').disabled=$('share').disabled=!!m.length;$('share').textContent=t?'확인하고 카톡 보내기':'카톡으로 보내기';$('copy').textContent=t?'확인·복사':'복사';
+ $('copy').disabled=$('share').disabled=!!m.length;if(!busy)$('share').textContent=t?'확인하고 카톡 보내기':'카톡으로 보내기';$('copyT').disabled=!!m.length;if(!busy)$('copy').textContent='이미지 복사';showBoard();
 }
 
 /* 조작 */
@@ -243,10 +264,13 @@ $('ldX').oninput=e=>{st.leadX=e.target.value;keep()};$('note').oninput=e=>{st.no
 $('svc').oninput=e=>{st.svc=Math.max(0,+e.target.value||0);keep()};$('relay').onchange=e=>{st.relay=e.target.value||null;keep()};
 for(const k of['notices','newbies','method'])$(k).oninput=e=>{pref[k]=e.target.value;save('s1-meet-pref',pref);draw()};
 $('reset').onclick=()=>{for(const k of['notices','newbies','method'])delete pref[k];save('s1-meet-pref',pref);draw()};
-const flash=(b,t)=>{b.textContent=t;setTimeout(draw,1600)};
-async function copy(){confirmAll();const t=$('out').textContent;try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();if(!ok)return flash($('copy'),'복사 실패')}flash($('copy'),'복사됨')}
-$('copy').onclick=copy;
-$('share').onclick=async()=>{if(!navigator.share)return copy();confirmAll();try{await navigator.share({text:$('out').textContent})}catch(e){if(e.name!=='AbortError')copy()}};
+const flash=(b,t,ms=1600)=>{busy=true;b.textContent=t;setTimeout(()=>{busy=false;$('copyT').textContent='글 복사';draw()},ms)};
+$('copyT').onclick=async()=>{confirmAll();const t=$('out').textContent;try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();if(!ok)return flash($('copyT'),'복사 실패')}flash($('copyT'),'복사됨')};
+function saveImg(f,b){const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);flash(b,'이미지를 저장했습니다',2600)}
+/* 이미지 복사: PC 카톡에서는 붙여넣기만 하면 된다. 복사가 안 되는 브라우저에서는 저장한다 */
+async function copyImg(b){confirmAll();try{await navigator.clipboard.write([new ClipboardItem({'image/png':boardFile()})]);flash(b,'복사됨')}catch{saveImg(await boardFile(),b)}}
+$('copy').onclick=e=>copyImg(e.currentTarget);
+$('share').onclick=async e=>{const b=e.currentTarget;if(!navigator.canShare)return copyImg(b);confirmAll();const f=await boardFile();if(!navigator.canShare({files:[f]}))return copyImg(b);try{await navigator.share({files:[f]})}catch(x){if(x.name!=='AbortError')saveImg(f,b)}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden||!C)return;const c=current();if(!manual&&(c[0]!==date||c[1]!==shift))openShift(...c);if(!W?.at||Date.now()-W.at>6e5){getWx();readRoster()}});
 
 /* Report 화면은 10MB라 근무표가 든 부분만 받는다. Report가 바뀌었을 때(ver.txt)만 다시 받는다 */
