@@ -6,8 +6,10 @@
 <!-- 화면 본체는 report 저장소의 daily.html. 여기는 휴대폰에 앱으로 설치하기 위한 껍데기다.
      /report/ 안에 두면 이미 설치된 북서울 Report 앱의 일부로 취급되어 따로 설치되지 않아서 주소를 나눴다. -->
 <script>/* 파트장용 시작 링크(#k=)를 한 번 누르면 사진 올리기가 켜진다. 열쇠는 이 휴대폰에만 남기고 주소에서는 지운다. 카톡 안이면 브라우저로 넘길 때까지 그대로 둔다 */
-{const m=/^#k=([0-9a-f]{32})$/.exec(location.hash);if(m&&!/KAKAOTALK/i.test(navigator.userAgent)){try{localStorage.setItem('s1-daily-k',m[1])}catch{}history.replaceState(null,'',location.pathname)}}</script>
+{const m=/^#k=([0-9a-f]{32})$/.exec(location.hash);if(m&&!/KAKAOTALK/i.test(navigator.userAgent)){try{localStorage.setItem('s1-daily-k',m[1])}catch{}history.replaceState(null,'',location.pathname)}
+/* 카카오 공유 시작 링크: 이 폰에만 저장하고, 설치 화면 없이 바로 연결 확인을 보여 준다 */
+const j=/^#j=([0-9a-f]{32})$/.exec(location.hash);if(j&&!/KAKAOTALK/i.test(navigator.userAgent)){try{localStorage.setItem('s1-daily-j',j[1]);localStorage.setItem('s1-daily-jnew','1')}catch{}window.skipInst=true;history.replaceState(null,'',location.pathname)}}</script>
 <iframe id="app" src="/report/daily.html" title="북서울 일일보고 작성" allow="web-share; clipboard-write"></iframe>
 <main id="inst" hidden><img src="icon-512.png" alt="" width="112" height="112"><h1>북서울 일일보고 작성</h1><p id="instT">버튼 한 번이면 설치됩니다. 다음부터는 홈 화면에서 바로 여세요.</p>
 <ol id="steps" hidden></ol><button id="instB">앱 설치</button><button id="instX">설치하지 않고 보기</button></main>
-<script src="app.js"></script></body></html>
+<script src="app.js?v=2"></script></body></html>

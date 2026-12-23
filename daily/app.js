@@ -6,6 +6,7 @@
   /* 앱이 켜진 채로 시작 링크를 누르면 주소 뒷부분만 바뀌므로 다시 연다 */
   addEventListener('hashchange', () => location.reload());
   if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) { put('s1-app:'); navigator.storage?.persist?.(); return; }
+  if (window.skipInst) return;
   const kakao = /KAKAOTALK/i.test(ua), out = () => { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href); };
   const text = t => { $('instT').textContent = t; };
   let ask = null;
