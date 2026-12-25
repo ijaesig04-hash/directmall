@@ -51,6 +51,12 @@ summary{cursor:pointer;font-weight:750;color:var(--navy);min-height:32px;display
 #inst img{border-radius:26px;box-shadow:0 10px 28px #0033a02e;margin-bottom:10px}#inst h2{border:0;padding:0;font-size:23px;color:var(--ink)}#inst p{margin:0 0 14px;text-wrap:balance;max-width:320px;font-size:16px;color:var(--muted)}
 #inst ol{margin:0 0 14px;padding:14px 18px 14px 38px;max-width:360px;text-align:left;font-size:16px;line-height:1.5;background:var(--card);border:1px solid var(--line);border-radius:14px}#inst li{padding:4px 0}
 #inst button{width:100%;max-width:360px}#instB{min-height:58px;font-size:18px}#instX{background:none;border:0;color:var(--muted);font-weight:500;text-decoration:underline}
+#admGo{display:block;margin:4px auto 0;background:none;border:0;color:var(--muted);font-weight:500;text-decoration:underline}
+#adm{width:min(640px,100%);max-width:none;height:100dvh;max-height:none;margin:0 auto;border:0;padding:10px 10px calc(30px + env(safe-area-inset-bottom));background:var(--bg);color:var(--ink)}
+#adm .sh{position:sticky;top:-10px;z-index:1;background:var(--bg);margin:-10px 0 0;padding:10px 4px}#adm h3{font-size:15px;margin:14px 0 6px}#adm section p{margin:8px 0 0}#adm ul.warn{padding-left:26px;margin:0 0 8px}
+.mrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}.mrow b{min-width:52px}.mrow>:last-child{margin-left:auto;width:auto;min-width:132px}
+.tb{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:#fff}.tb table{border-collapse:collapse;font-size:12px}.tb th,.tb td{padding:4px 5px;text-align:center;white-space:nowrap;border-bottom:1px solid var(--line)}.tb tr>:first-child{position:sticky;left:0;background:#fff;text-align:left;border-right:1px solid var(--line)}.tb .we{color:var(--red)}.tb .b{background:#e4ebfa;color:var(--navy);font-weight:700}.tb .r{color:#8791a6}.tb .x{background:#fef2f2;color:var(--red);font-weight:700}
+.file{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:10px;cursor:pointer;margin-top:10px}.file:focus-within{outline:2px solid var(--navy);outline-offset:2px}.file input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}
 </style></head><body>
 <header><div class="hd">
  <div class="top"><img data-s1 alt="에스원"><h1 id="ttl">조·석회 보고</h1><button id="instGo" type="button" hidden>앱 설치</button></div>
@@ -79,14 +85,31 @@ summary{cursor:pointer;font-weight:750;color:var(--navy);min-height:32px;display
   <div class="row"><button type="button" data-fmt="s">간단 양식</button><button type="button" data-fmt="o">기존 양식</button></div>
   <div class="row" id="oRow"><button type="button" data-msg="0">교대 완료 현황</button><button type="button" data-msg="1">완료 보고</button></div>
   <pre id="out"></pre><button id="copyT" type="button" style="width:100%;margin-top:10px">글 복사</button></details></section>
+ <button id="admGo" type="button">관리자 설정</button>
 </main>
+<dialog id="adm" aria-labelledby="admH">
+ <div class="sh"><h1 id="admH">관리자 설정</h1><button id="admX" type="button">닫기</button></div>
+ <section><h2>근무표 가져오는 곳</h2><div class="row"><button type="button" data-src="report">서비스 Report 연동</button><button type="button" data-src="own">직접 등록</button></div><p class="hint" id="admS" aria-live="polite"></p></section>
+ <section><h2>근무표 직접 등록</h2><p class="hint">한 달에 한 번 등록하면 날짜에 맞춰 명단이 나옵니다. 등록한 내용은 이 기기에만 저장됩니다.</p>
+  <label class="f">근무표 월 (파일에 월이 적혀 있으면 그 월로 등록)<input id="admM" type="month"></label>
+  <label class="file go">엑셀 파일 고르기<input id="admF" type="file" accept=".xlsx,.xls,.csv,.txt"></label>
+  <label class="f">또는 엑셀에서 복사해 붙여넣기<textarea id="admT" rows="4" placeholder="차량, 이름, 1일부터 말일까지 근무 코드"></textarea></label>
+  <div class="row"><button id="admR" type="button">붙여넣은 내용 읽기</button><button id="admC" type="button">Report에서 복사</button></div>
+  <p class="hint" id="admMsg" aria-live="polite"></p><div id="admPv"></div>
+  <div class="row" id="admAct" hidden><button id="admNo" type="button">취소</button><button id="admOk" type="button" class="go">이대로 등록</button></div></section>
+ <section><h2>등록한 근무표</h2><div id="admL" style="margin-top:10px"></div>
+  <div id="admE"><label class="f">근무가 바뀐 날짜<input id="admD" type="date"></label><div id="admDl"></div></div></section>
+ <section><h2>최근 사고일</h2><p class="hint">직접 등록으로 쓸 때 무사고 일수를 세는 날짜입니다. 비워 두면 보고에 나오지 않습니다.</p>
+  <div class="row"><label class="f" style="margin:0">차량 사고<input id="admCar" type="date"></label><label class="f" style="margin:0">안전 사고<input id="admSafe" type="date"></label></div></section>
+</dialog>
 <div class="bar"><div><p id="left" aria-live="polite"></p><div class="act"><button id="copy" type="button">이미지 복사</button><button id="share" type="button" class="go">카톡으로 보내기</button></div></div></div>
 <div id="inst" role="dialog" aria-modal="true" aria-labelledby="instH" hidden><img src="icon-512.png" alt="" width="112" height="112"><h2 id="instH">북서울 조·석회 보고</h2><p id="instT"></p>
 <ol id="steps" hidden></ol><button id="instB" type="button" class="go">앱 설치</button><button id="instX" type="button">설치하지 않고 보기</button></div>
 <script src="install.js?v=1"></script>
 <script src="logo.js"></script>
-<script src="risk.js?v=20261225f"></script>
-<script src="board.js?v=20261225f"></script>
+<script src="setup.js?v=20261225g"></script>
+<script src="risk.js?v=20261225g"></script>
+<script src="board.js?v=20261225g"></script>
 <script>
 /* 조·석회 보고. 북서울 Report와 별개인 화면이다(사용자 지시: Report에 메뉴·화면을 넣지 않는다).
    근무표만 Report 화면(DUTY)에서 읽어 온다. 못 읽으면 마지막으로 읽은 것, 그것도 없으면 duty.json. 지사별 설정은 config.json.
@@ -99,7 +122,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const CK=[['health','근무자 건강상태'],['alco','음주측정 상태'],['ear','이어셋 업무폰 페어링'],['box','블랙박스 작동 상태'],['mount','휴대폰 거치대'],['carchk','차량일일점검 체크'],['qr','열쇠QR 실시'],['ready','근무자 준비상태 체크']];
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 /* 설치한 앱은 며칠씩 켜져 있으므로, 고칠 때마다 이 값과 config.json의 ver를 같이 올리면 다시 볼 때 새 화면으로 바뀐다 */
-const VER='20261225f';
+const VER='20261225g';
 /* PC 카톡은 공유 창으로 받을 수 없어, PC에서는 이미지를 복사해 대화창에 붙여넣는다 */
 const PC=!/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)&&!(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
 let busy=false,C,M={},pref=load('s1-meet-pref',{}),st,date,shift,manual=false,msg=0,W=null;
@@ -260,7 +283,7 @@ function draw(){
  const[cd,cs]=current();$('now').hidden=cd===date&&cs===shift;
  $('wxL').textContent=C.weather.name+' 날씨';if(document.activeElement!==$('wx'))$('wx').value=wxText();if(document.activeElement!==$('risk'))$('risk').value=risk().t;$('wxH').textContent=st.wx?'직접 적은 날씨입니다. 지우면 자동으로 돌아갑니다.':W0.h;
  const none=!rows().length,odd=!none&&(shift==='A'?st.cnt!==5:![4,5].includes(st.cnt));
- $('err').hidden=!(none||odd);$('err').textContent=none?'이 달 근무표가 아직 없습니다. 근무자를 직접 골라 주세요.':`근무표에는 ${shift==='A'?'주간':'야간'} 근무자가 ${st.cnt}명입니다. 명단을 확인해 주세요.`;
+ $('err').hidden=!(none||odd);$('err').textContent=none?'이 달 근무표가 아직 없습니다. 근무자를 직접 고르거나 맨 아래 관리자 설정에서 근무표를 등록해 주세요.':`근무표에는 ${shift==='A'?'주간':'야간'} 근무자가 ${st.cnt}명입니다. 명단을 확인해 주세요.`;
  $('carT').textContent=`${+date.slice(5,7)}/${+date.slice(8)}(${dow(date)}) ${shift==='A'?'주간':'야간'} ${st.n}대`;
  $('nRow').hidden=shift==='A';document.querySelectorAll('[data-n]').forEach(b=>{b.className=+b.dataset.n===st.n?'on':'';b.ariaPressed=+b.dataset.n===st.n});
  $('cars').innerHTML=C.cars.map(c=>{const p=st.a[c],off=!p&&st.n===4&&crew().length>=4;
@@ -322,8 +345,14 @@ function parseDuty(t){const i=t.indexOf('/*DUTY_START*/'),j=t.indexOf('/*DUTY_EN
  return Object.keys(m).length?{m,i}:null}
 /* 무사고: 일일업무보고(daily.html)와 똑같이 Report 관리지표의 북서울 최근 사고일에서 보고 날짜까지의 일수. 집계가 여러 번 들어 있어 가장 최근 것을 쓴다 */
 function parseSafe(t){const x=[...t.matchAll(new RegExp(`\\["${C.branch}",\\s*[\\d.]+,\\s*\\d+,\\s*"(\\d\\d-\\d\\d-\\d\\d)",\\s*(\\d+),\\s*"(\\d\\d-\\d\\d-\\d\\d)",\\s*(\\d+)`,'g'))].map(m=>({car:'20'+m[1],safe:'20'+m[3],at:Date.parse('20'+m[3])+m[4]*864e5})).sort((a,b)=>b.at-a.at)[0];return x?{car:x.car,safe:x.safe}:null}
-function safeDays(){const c=load('s1-meet-duty',null)?.safe;return c?[['차량 무사고',c.car],['안전 무사고',c.safe]].filter(x=>date>=x[1]).map(([n,x])=>[n,Math.round((Date.parse(date)-Date.parse(x))/864e5)]):[]}
+function safeDays(){const o=MeetSetup.own(),c=o.src==='own'?o.safe:load('s1-meet-duty',null)?.safe;return c?[['차량 무사고',c.car],['안전 무사고',c.safe]].filter(x=>x[1]&&date>=x[1]).map(([n,x])=>[n,Math.round((Date.parse(date)-Date.parse(x))/864e5)]):[]}
+/* 근무표를 가져오는 곳(관리자 설정). 직접 등록을 고른 기기에서는 Report를 읽지 않는다 */
+let reportM={};
+const useRoster=()=>{const o=MeetSetup.own();M=o.src==='own'?o.m:reportM};
+/* 설정이 바뀌면 아직 확인하지 않은 보고는 새 근무표로 다시 채우고, 이미 확인한 보고는 그대로 둔다 */
+function rosterChanged(){useRoster();const s=load(key(),null);if(s&&!Object.values(s.done).some(Boolean))localStorage.removeItem(key());openShift(date,shift);readRoster()}
 async function readRoster(){
+ if(MeetSetup.own().src==='own')return;
  const old=load('s1-meet-duty',null),R=C.roster;let ver='';
  try{const r=await fetch(R.ver+'?t='+Date.now(),{cache:'no-store'});if(r.ok)ver=(await r.text()).trim()}catch{}
  if(!ver||old?.ver===ver&&old.safe)return;
@@ -333,7 +362,7 @@ async function readRoster(){
   const t=await r.text(),d=parseDuty(t);if(!d)continue;
   const safe=parseSafe(t);if(!safe&&r.status===206)continue
   const pos=(r.status===206?from:0)+new TextEncoder().encode(t.slice(0,d.i)).length;
-  M=Object.fromEntries(Object.entries(d.m).sort().slice(-4));save('s1-meet-duty',{ver,at:pos,m:M,safe});
+  reportM=Object.fromEntries(Object.entries(d.m).sort().slice(-4));save('s1-meet-duty',{ver,at:pos,m:reportM,safe});useRoster();
   if(!load(key(),null))openShift(date,shift);else draw();return;
  }catch{}
 }
@@ -341,10 +370,12 @@ async function readRoster(){
  document.querySelectorAll('[data-s1]').forEach(i=>i.src=S1LOGO.src);
  const get=async f=>{const r=await fetch(f+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;return r.json()};
  try{C=await get('config.json');save('s1-meet-conf',C)}catch{C=load('s1-meet-conf',null)}
- M=load('s1-meet-duty',null)?.m;if(!M)try{M=(await get('duty.json')).months}catch{M={}}
+ reportM=load('s1-meet-duty',null)?.m;if(!reportM)try{reportM=(await get('duty.json')).months}catch{reportM={}}
+ useRoster();
  if(!C){$('err').hidden=false;$('err').textContent='화면을 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 열어 주세요.';return}
  try{const old=addDay(kst().slice(0,10),-14);Object.keys(localStorage).forEach(k=>{const m=/^s1-meet-(\d{4}-\d\d-\d\d)-/.exec(k);if(m&&m[1]<old)localStorage.removeItem(k)})}catch{}
  if(!pref.seen){pref.seen=Object.fromEntries(noticeList().map(t=>[t,'']));save('s1-meet-pref',pref)}
+ MeetSetup.init({report:()=>reportM,today:()=>kst().slice(0,10),changed:rosterChanged});
  openShift(...current());getWx();readRoster();
 })();
 }
