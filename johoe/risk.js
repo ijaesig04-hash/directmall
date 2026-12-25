@@ -20,4 +20,9 @@ function pick(date,shift,kind){
  const n=Math.floor(Date.parse(date)/864e5);
  if(kind&&!(every[kind]&&n%2)){const L=wx[kind][shift];return{t:L[(every[kind]?n>>1:n)%L.length],wx:true}}
  return{t:base[shift][n%base[shift].length],wx:false}}
-return{base,wx,pick}})();
+/* 타지사 사고 사례: 파트장이 준 자료를 한 줄로 줄여 넣으면 from 날짜부터 7일 동안 위험예지 아래에 '사고 사례'로 붙는다. 여러 건이면 날짜마다 번갈아 나온다.
+   공개 주소라서 사람 이름, 고객명, 지사명은 적지 않고 사고 유형과 예방 요점만 적는다. shift: 'A' 주간, 'B' 야간, '' 둘 다
+   예) {from:'2027-01-04',shift:'A',t:'사다리 옮기다 추락, 내려와서 옮기기'} */
+const cases=[];
+function caseOf(date,shift,list=cases){const n=Math.floor(Date.parse(date)/864e5),L=list.filter(c=>{const d=n-Math.floor(Date.parse(c.from)/864e5);return d>=0&&d<7&&(!c.shift||c.shift===shift)});return L.length?L[n%L.length].t:''}
+return{base,wx,cases,pick,caseOf}})();

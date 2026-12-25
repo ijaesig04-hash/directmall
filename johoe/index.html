@@ -85,8 +85,8 @@ summary{cursor:pointer;font-weight:750;color:var(--navy);min-height:32px;display
 <ol id="steps" hidden></ol><button id="instB" type="button" class="go">앱 설치</button><button id="instX" type="button">설치하지 않고 보기</button></div>
 <script src="install.js?v=1"></script>
 <script src="logo.js"></script>
-<script src="risk.js?v=20261225c"></script>
-<script src="board.js?v=20261225c"></script>
+<script src="risk.js?v=20261225d"></script>
+<script src="board.js?v=20261225d"></script>
 <script>
 /* 조·석회 보고. 북서울 Report와 별개인 화면이다(사용자 지시: Report에 메뉴·화면을 넣지 않는다).
    근무표만 Report 화면(DUTY)에서 읽어 온다. 못 읽으면 마지막으로 읽은 것, 그것도 없으면 duty.json. 지사별 설정은 config.json.
@@ -99,7 +99,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const CK=[['health','근무자 건강상태'],['alco','음주측정 상태'],['ear','이어셋 업무폰 페어링'],['box','블랙박스 작동 상태'],['mount','휴대폰 거치대'],['carchk','차량일일점검 체크'],['qr','열쇠QR 실시'],['ready','근무자 준비상태 체크']];
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 /* 설치한 앱은 며칠씩 켜져 있으므로, 고칠 때마다 이 값과 config.json의 ver를 같이 올리면 다시 볼 때 새 화면으로 바뀐다 */
-const VER='20261225c';
+const VER='20261225d';
 /* PC 카톡은 공유 창으로 받을 수 없어, PC에서는 이미지를 복사해 대화창에 붙여넣는다 */
 const PC=!/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)&&!(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
 let busy=false,C,M={},pref=load('s1-meet-pref',{}),st,date,shift,manual=false,msg=0,W=null;
@@ -231,7 +231,7 @@ function boardData(){
  return{title:nm+' 보고',branch:C.branch+'지사 서비스파트',night:shift==='B',date:`${+date.slice(5,7)}월 ${+date.slice(8)}일`,dow:dow(date)+'요일',area:C.weather.name,wx:wxText(),temp:st.wx?null:wxInfo().t,safe:safeDays(),
   state,shift:ju,head:`${ju} 서비스 ${st.n}대`,
   cars:C.cars.filter(c=>st.a[c]||st.n===5).map(c=>({no:c,name:st.a[c],done:!!(st.a[c]&&st.done[c]),tag:nb.includes(st.a[c])?'신입':''})),
-  checks:CK.map(([k])=>({t:SHORT[k],ok:st.ck[k]?st.ck[k].ok:null,memo:st.ck[k]?.t})),risk:risk(),
+  checks:CK.map(([k])=>({t:SHORT[k],ok:st.ck[k]?st.ck[k].ok:null,memo:st.ck[k]?.t})),risk:{...risk(),ex:RISK.caseOf(date,shift)},
   info:[...(nt?[['특이사항',nt]]:[]),[nm+' 주관',[leadTxt().replaceAll(',',', '),P('method')].filter(Boolean).join(' · ')],['릴레이콜',relay()?`${relay()} ${C.memberTitle} (${md2(relayDay())} 야간)`:''],...(nb.length?[['1년 미만',nb.join(', ')]]:[]),...(nx?[nx]:[])],
   news:ns.filter(isNew),notices:ns.filter(t=>!isNew(t))}}
 const ready=MeetBoard.fonts(),toBlob=c=>new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(Error('image')),'image/png'));
