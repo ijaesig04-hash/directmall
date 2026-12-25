@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#ebeff8"><meta name="color-scheme" content="light">
 <title>북서울 일일보고 작성</title><meta property="og:title" content="북서울 일일보고 작성"><meta property="og:description" content="아침 업무보고를 작성해 카톡으로 보냅니다"><meta property="og:image" content="https://ijaesig04-hash.github.io/report/daily-og.png">
-<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="stylesheet" href="app.css"></head>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="stylesheet" href="app.css?v=2"></head>
 <body data-name="보고 작성">
 <!-- 화면 본체는 report 저장소의 daily.html. 여기는 휴대폰에 앱으로 설치하기 위한 껍데기다.
      /report/ 안에 두면 이미 설치된 북서울 Report 앱의 일부로 취급되어 따로 설치되지 않아서 주소를 나눴다. -->
@@ -9,9 +9,9 @@
 {const m=/^#k=([0-9a-f]{32})$/.exec(location.hash);if(m&&!/KAKAOTALK/i.test(navigator.userAgent)){try{localStorage.setItem('s1-daily-k',m[1])}catch{}history.replaceState(null,'',location.pathname)}
 /* 카카오 공유 시작 링크: 이 폰에만 저장하고, 설치 화면 없이 바로 연결 확인을 보여 준다 */
 const j=/^#j=([0-9a-f]{32})$/.exec(location.hash);if(j&&!/KAKAOTALK/i.test(navigator.userAgent)){try{localStorage.setItem('s1-daily-j',j[1]);localStorage.setItem('s1-daily-jnew','1')}catch{}window.skipInst=true;history.replaceState(null,'',location.pathname)}
-/* 다른 폰도 켜기(#s=): 이미 켜진 폰이 보낸 설정 한 벌. 올리기 열쇠 + 카카오 키 + 직원 화면 번호 + 직원 화면 열쇠. 카톡 안이면 브라우저로 넘길 때까지 그대로 둔다 */
-const s=/^#s=([0-9a-f]{32})([0-9a-f]{32})([0-9a-f]{32})([0-9a-f]{32})$/.exec(location.hash);if(s&&!/KAKAOTALK/i.test(navigator.userAgent)){try{localStorage.setItem('s1-daily-k',s[1]);if(!/^0+$/.test(s[2])){localStorage.setItem('s1-daily-j',s[2]);localStorage.setItem('s1-daily-jnew','1')}localStorage.setItem('s1-daily-room',JSON.stringify({id:s[3],key:s[4]}))}catch{}window.skipInst=true;history.replaceState(null,'',location.pathname)}}</script>
+/* 다른 폰도 켜기(#s=): 이미 켜진 폰이 보낸 설정 한 벌. 올리기 열쇠 + 카카오 키 (예전 링크에 더 붙어 있던 값은 쓰지 않는다). 카톡 안이면 브라우저로 넘길 때까지 그대로 둔다 */
+const s=/^#s=([0-9a-f]{32})([0-9a-f]{32})(?:[0-9a-f]{64})?$/.exec(location.hash);if(s&&!/KAKAOTALK/i.test(navigator.userAgent)){try{localStorage.setItem('s1-daily-k',s[1]);if(!/^0+$/.test(s[2])){localStorage.setItem('s1-daily-j',s[2]);localStorage.setItem('s1-daily-jnew','1')}}catch{}window.skipInst=true;history.replaceState(null,'',location.pathname)}}</script>
 <iframe id="app" src="/report/daily.html" title="북서울 일일보고 작성" allow="web-share; clipboard-write"></iframe>
 <main id="inst" hidden><img src="icon-512.png" alt="" width="112" height="112"><h1>북서울 일일보고 작성</h1><p id="instT">버튼 한 번이면 설치됩니다. 다음부터는 홈 화면에서 바로 여세요.</p>
 <ol id="steps" hidden></ol><button id="instB">앱 설치</button><button id="instX">설치하지 않고 보기</button></main>
-<script src="app.js?v=5"></script></body></html>
+<script src="app.js?v=6"></script></body></html>

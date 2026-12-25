@@ -2,7 +2,7 @@
   "id": "/directmall/daily-view/",
   "name": "북서울 일일보고",
   "short_name": "일일보고",
-  "description": "비밀번호를 넣으면 최신 보고를 볼 수 있습니다",
+  "description": "누르면 최신 보고가 바로 열립니다",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",
