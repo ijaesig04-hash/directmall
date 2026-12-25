@@ -56,7 +56,11 @@ summary{cursor:pointer;font-weight:750;color:var(--navy);min-height:32px;display
 #adm .sh{position:sticky;top:-10px;z-index:1;background:var(--bg);margin:-10px 0 0;padding:10px 4px}#adm h3{font-size:15px;margin:14px 0 6px}#adm section p{margin:8px 0 0}#adm ul.warn{padding-left:26px;margin:0 0 8px}
 .mrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}.mrow b{min-width:52px}.mrow>:last-child{margin-left:auto;width:auto;min-width:132px}
 .tb{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:#fff}.tb table{border-collapse:collapse;font-size:12px}.tb th,.tb td{padding:4px 5px;text-align:center;white-space:nowrap;border-bottom:1px solid var(--line)}.tb tr>:first-child{position:sticky;left:0;background:#fff;text-align:left;border-right:1px solid var(--line)}.tb .we{color:var(--red)}.tb .b{background:#e4ebfa;color:var(--navy);font-weight:700}.tb .r{color:#8791a6}.tb .x{background:#fef2f2;color:var(--red);font-weight:700}
-.file{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:10px;cursor:pointer;margin-top:10px}.file:focus-within{outline:2px solid var(--navy);outline-offset:2px}.file input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}
+.file{border:1px solid var(--line);font-weight:650;display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:10px;cursor:pointer;margin-top:10px}.file:focus-within{outline:2px solid var(--navy);outline-offset:2px}.file input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}
+.tb td,.tb th{cursor:pointer}.tb tr:first-child th{cursor:default}.tb .q{background:#ffe9b8;color:#7a4b00;font-weight:800}.tb .cur{outline:2px solid var(--navy);outline-offset:-2px}
+#admMsg{scroll-margin-top:70px}#admEd{border:1px solid var(--selb);border-radius:12px;padding:10px;margin-top:10px;background:#fff}#admEd canvas{display:block;width:100%;max-width:360px;margin:8px auto;border:1px solid var(--line);border-radius:8px}.eh{display:flex;align-items:center;gap:8px}.eh button{margin-left:auto}#admEd .row{align-items:stretch}
+.cs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.cs button{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 0;font-size:12px;font-weight:500;line-height:1.25}.cs b{font-size:16px}
+#admBar{width:100%;height:10px;accent-color:var(--navy)}
 </style></head><body>
 <header><div class="hd">
  <div class="top"><img data-s1 alt="에스원"><h1 id="ttl">조·석회 보고</h1><button id="instGo" type="button" hidden>앱 설치</button></div>
@@ -91,11 +95,14 @@ summary{cursor:pointer;font-weight:750;color:var(--navy);min-height:32px;display
  <div class="sh"><h1 id="admH">관리자 설정</h1><button id="admX" type="button">닫기</button></div>
  <section><h2>근무표 가져오는 곳</h2><div class="row"><button type="button" data-src="report">서비스 Report 연동</button><button type="button" data-src="own">직접 등록</button></div><p class="hint" id="admS" aria-live="polite"></p></section>
  <section><h2>근무표 직접 등록</h2><p class="hint">한 달에 한 번 등록하면 날짜에 맞춰 명단이 나옵니다. 등록한 내용은 이 기기에만 저장됩니다.</p>
-  <label class="f">근무표 월 (파일에 월이 적혀 있으면 그 월로 등록)<input id="admM" type="month"></label>
-  <label class="file go">엑셀 파일 고르기<input id="admF" type="file" accept=".xlsx,.xls,.csv,.txt"></label>
+  <label class="f">근무표 월 (사진에 월이 적혀 있으면 그 월로 등록)<input id="admM" type="month"></label>
+  <label class="file go">근무표 사진 고르기<input id="admPh" type="file" accept="image/*"></label>
+  <p class="hint">이름, 차량, 날짜, 합계가 모두 보이게 캡처한 사진이 좋습니다. 사진은 이 기기 안에서만 읽고 밖으로 보내지 않습니다. 처음에는 읽는 도구(33MB)를 받으니 와이파이에서 해 주세요.</p>
+  <details id="admX2"><summary>엑셀로 등록하기</summary>
+  <label class="file">엑셀 파일 고르기<input id="admF" type="file" accept=".xlsx,.xls,.csv,.txt"></label>
   <label class="f">또는 엑셀에서 복사해 붙여넣기<textarea id="admT" rows="4" placeholder="차량, 이름, 1일부터 말일까지 근무 코드"></textarea></label>
-  <div class="row"><button id="admR" type="button">붙여넣은 내용 읽기</button><button id="admC" type="button">Report에서 복사</button></div>
-  <p class="hint" id="admMsg" aria-live="polite"></p><div id="admPv"></div>
+  <div class="row"><button id="admR" type="button">붙여넣은 내용 읽기</button><button id="admC" type="button">Report에서 복사</button></div></details>
+  <p class="hint" id="admMsg" aria-live="polite"></p><progress id="admBar" max="1" value="0" hidden aria-label="사진 읽는 정도"></progress><div id="admEd" hidden></div><div id="admPv"></div>
   <div class="row" id="admAct" hidden><button id="admNo" type="button">취소</button><button id="admOk" type="button" class="go">이대로 등록</button></div></section>
  <section><h2>등록한 근무표</h2><div id="admL" style="margin-top:10px"></div>
   <div id="admE"><label class="f">근무가 바뀐 날짜<input id="admD" type="date"></label><div id="admDl"></div></div></section>
@@ -107,9 +114,9 @@ summary{cursor:pointer;font-weight:750;color:var(--navy);min-height:32px;display
 <ol id="steps" hidden></ol><button id="instB" type="button" class="go">앱 설치</button><button id="instX" type="button">설치하지 않고 보기</button></div>
 <script src="install.js?v=1"></script>
 <script src="logo.js"></script>
-<script src="setup.js?v=20261225g"></script>
-<script src="risk.js?v=20261225g"></script>
-<script src="board.js?v=20261225g"></script>
+<script src="setup.js?v=20261225h"></script>
+<script src="risk.js?v=20261225h"></script>
+<script src="board.js?v=20261225h"></script>
 <script>
 /* 조·석회 보고. 북서울 Report와 별개인 화면이다(사용자 지시: Report에 메뉴·화면을 넣지 않는다).
    근무표만 Report 화면(DUTY)에서 읽어 온다. 못 읽으면 마지막으로 읽은 것, 그것도 없으면 duty.json. 지사별 설정은 config.json.
@@ -122,7 +129,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const CK=[['health','근무자 건강상태'],['alco','음주측정 상태'],['ear','이어셋 업무폰 페어링'],['box','블랙박스 작동 상태'],['mount','휴대폰 거치대'],['carchk','차량일일점검 체크'],['qr','열쇠QR 실시'],['ready','근무자 준비상태 체크']];
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 /* 설치한 앱은 며칠씩 켜져 있으므로, 고칠 때마다 이 값과 config.json의 ver를 같이 올리면 다시 볼 때 새 화면으로 바뀐다 */
-const VER='20261225g';
+const VER='20261225h';
 /* PC 카톡은 공유 창으로 받을 수 없어, PC에서는 이미지를 복사해 대화창에 붙여넣는다 */
 const PC=!/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)&&!(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
 let busy=false,C,M={},pref=load('s1-meet-pref',{}),st,date,shift,manual=false,msg=0,W=null;
