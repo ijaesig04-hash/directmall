@@ -62,7 +62,7 @@ const left=()=>found.flatMap((f,F)=>(f.doubt||[]).flatMap((q,i)=>[...q].sort((a,
 function preview(L){found=L;cur=null;paint();if(L.length){const q=left();if(q.length){edit(...q[0]);say(`노란 칸 ${q.length}개만 확인해 주세요. 사진과 비교해 맞는 근무를 누르면 다음 칸으로 넘어갑니다.`)}else say('아래 표가 맞는지 보고 등록을 누르세요. 틀린 칸은 누르면 고칠 수 있습니다.');$('admPv').scrollIntoView({block:'nearest'});$('admMsg').scrollIntoView({block:'start'})}}
 function paint(){const x=[...$('admPv').querySelectorAll('.tb')].map(t=>t.scrollLeft);
  $('admPv').replaceChildren(...found.flatMap((r,F)=>{
-  const odd=Array.from({length:days(r.ym)},(_,k)=>[k+1,...count(r.rows,k+1)]).filter(x=>x[1]!==5||x[2]<4||x[2]>5).map(x=>`${x[0]}일(주간 ${x[1]}, 야간 ${x[2]})`),W=[...r.warn,...(odd.length?[`인원이 평소와 다른 날: ${odd.slice(0,3).join(', ')}${odd.length>3?` 외 ${odd.length-3}일`:''}`]:[])];
+  const odd=Array.from({length:days(r.ym)},(_,k)=>[k+1,...count(r.rows,k+1)]).filter(x=>x[1]!==H.conf().cars.length||x[2]<H.conf().nightMin||x[2]>H.conf().cars.length).map(x=>`${x[0]}일(주간 ${x[1]}, 야간 ${x[2]})`),W=[...r.warn,...(odd.length?[`인원이 평소와 다른 날: ${odd.slice(0,3).join(', ')}${odd.length>3?` 외 ${odd.length-3}일`:''}`]:[])];
   return[el('h3',{textContent:`${ymT(r.ym)} · ${r.rows.length}명`}),...(r.note?[el('p',{className:'hint',textContent:r.note})]:[]),...(W.length?[el('ul',{className:'warn'},...W.map(textContent=>el('li',{textContent})))]:[]),table(r,F)]}));
  $('admPv').querySelectorAll('.tb').forEach((t,i)=>t.scrollLeft=x[i]||0);
  $('admAct').hidden=!found.length;const n=left().length;$('admOk').textContent=n?`${n}개 남음`:'이대로 등록';delete $('admOk').dataset.sure;panel()}
@@ -76,7 +76,7 @@ function panel(){const B=$('admEd');B.hidden=!cur;if(!cur)return;const{F,i,d}=cu
   B.replaceChildren(top,...(pic?[pic]:[]),el('div',{className:'row'},a,b,el('button',{type:'button',className:'go',textContent:'확인',onclick:()=>{const c=carOf(b.value.trim()),v=a.value.trim();if(!v||!c||c==='OJT'||f.rows.some((q,k)=>k!==i&&q[1]===v)){m.textContent=!v?'이름을 적어 주세요.':!c||c==='OJT'?'차량을 026처럼 숫자로, 파트장은 파트장으로 적어 주세요.':'같은 이름이 이미 있습니다.';return}r[1]=v;r[0]=c;next()}})),m);return}
  const v=r[2].split(' ')[d];B.replaceChildren(top,...(pic?[pic]:[]),el('div',{className:'cs'},...CODES.map(([c,t])=>el('button',{type:'button',className:c===v?'on':'',ariaPressed:c===v,onclick:()=>{const L=r[2].split(' ');L[d]=c;r[2]=L.join(' ');next()}},el('b',{textContent:c}),t))))}
 /* 사진: 이 기기 안에서만 읽는다(scan.js, ocr/) */
-let scan;const scanner=()=>scan??=new Promise((ok,no)=>{const s=document.createElement('script');s.src='scan.js?v=20261225h';s.onload=()=>ok(MeetScan);s.onerror=()=>{scan=null;no(Error('lib'))};document.head.append(s)});
+let scan;const scanner=()=>scan??=new Promise((ok,no)=>{const s=document.createElement('script');s.src='scan.js?v=20261226a';s.onload=()=>ok(MeetScan);s.onerror=()=>{scan=null;no(Error('lib'))};document.head.append(s)});
 async function photo(f){const o=own(),names=[...new Set(Object.values(o.m).flat().map(r=>r[1]))],r=await(await scanner()).file(f,{pick:$('admM').value,names,step:v=>{$('admBar').hidden=v>=1;$('admBar').value=v}});
  if(!r||!r.rows)return null;
  const ix=r.rows.flatMap((x,i)=>x[0]==='OJT'?[]:[i]),ot=r.rows.filter(x=>x[0]==='OJT').map(x=>x[1]),P=(a,t)=>{const k=a.filter(x=>x!==null);return k.length?`${t} ${k.length}${t==='날짜별 인원'?'일':'명'} 중 ${k.filter(Boolean).length}${t==='날짜별 인원'?'일':'명'}`:''},c=[P(r.pass.row,'사람별 근무시간'),P(r.pass.col,'날짜별 인원')].filter(Boolean);
@@ -85,7 +85,7 @@ function show(){const o=own(),L=Object.keys(o.m).sort(),mine=o.src==='own',R=Obj
  for(const b of document.querySelectorAll('[data-src]')){const on=b.dataset.src===o.src;b.className=on?'on':'';b.ariaPressed=on}
  $('admS').textContent=mine?'이 기기에 등록한 근무표와 사고일로 보고합니다. Report는 읽지 않습니다.':`서비스 Report의 근무표와 사고일로 보고합니다.${R.length?` ${ymT(R.at(-1))}까지 있습니다.`:''}`;
  $('admL').replaceChildren(...(L.length?L.map(ym=>el('div',{className:'mrow'},el('b',{textContent:ymT(ym)}),el('span',{className:'hint',textContent:`${o.m[ym].length}명`}),el('button',{type:'button',textContent:'지우기',onclick:e=>{const b=e.currentTarget;if(b.dataset.sure){const n=own();delete n.m[ym];if(!Object.keys(n.m).length)n.src='report';keep(n);H.changed();show()}else{b.dataset.sure=1;b.textContent='한 번 더 누르면 지움';b.className='bad'}}}))):[el('p',{className:'hint',textContent:'등록한 근무표가 없습니다.'})]));
- $('admE').hidden=!L.length;$('admCar').value=o.safe.car;$('admSafe').value=o.safe.safe;day()}
+ $('admE').hidden=!L.length;MeetSite.show();$('admCar').value=o.safe.car;$('admSafe').value=o.safe.safe;day()}
 function day(){const d=$('admD').value,o=own(),L=o.m[d.slice(0,7)],k=+d.slice(8);
  if(!L){$('admDl').replaceChildren(el('p',{className:'hint',textContent:'이 달은 등록한 근무표가 없습니다.'}));return}
  const c=count(L,k);$('admDl').replaceChildren(el('p',{className:'hint',textContent:`주간 ${c[0]}명 · 야간 ${c[1]}명`}),...L.map((r,i)=>{const v=r[2].split(' ')[k-1];

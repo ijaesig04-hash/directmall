@@ -61,6 +61,7 @@ summary{cursor:pointer;font-weight:750;color:var(--navy);min-height:32px;display
 #admMsg{scroll-margin-top:70px}#admEd{border:1px solid var(--selb);border-radius:12px;padding:10px;margin-top:10px;background:#fff}#admEd canvas{display:block;width:100%;max-width:360px;margin:8px auto;border:1px solid var(--line);border-radius:8px}.eh{display:flex;align-items:center;gap:8px}.eh button{margin-left:auto}#admEd .row{align-items:stretch}
 .cs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.cs button{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 0;font-size:12px;font-weight:500;line-height:1.25}.cs b{font-size:16px}
 #admBar{width:100%;height:10px;accent-color:var(--navy)}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px;margin-top:6px}.chips button{padding:4px}.wide{width:100%;margin-top:8px}#siD p.hint{margin-top:4px}#siW{margin-top:8px}
 </style></head><body>
 <header><div class="hd">
  <div class="top"><img data-s1 alt="에스원"><h1 id="ttl">조·석회 보고</h1><button id="instGo" type="button" hidden>앱 설치</button></div>
@@ -71,7 +72,7 @@ summary{cursor:pointer;font-weight:750;color:var(--navy);min-height:32px;display
 <main>
  <p class="warn" id="err" hidden></p>
  <section><div class="sh"><h2 id="carT">근무자</h2></div>
-  <div class="row" id="nRow" style="margin:0"><button type="button" data-n="4">야간 4대</button><button type="button" data-n="5">야간 5대</button></div>
+  <div class="row" id="nRow" style="margin:0"></div>
   <div id="cars"></div>
   <label class="f"><span id="rlL"></span><select id="relay"></select></label>
   <label class="f">특이사항<input id="note" autocomplete="off" placeholder="없으면 비워 두세요"></label></section>
@@ -108,15 +109,26 @@ summary{cursor:pointer;font-weight:750;color:var(--navy);min-height:32px;display
   <div id="admE"><label class="f">근무가 바뀐 날짜<input id="admD" type="date"></label><div id="admDl"></div></div></section>
  <section><h2>최근 사고일</h2><p class="hint">직접 등록으로 쓸 때 무사고 일수를 세는 날짜입니다. 비워 두면 보고에 나오지 않습니다.</p>
   <div class="row"><label class="f" style="margin:0">차량 사고<input id="admCar" type="date"></label><label class="f" style="margin:0">안전 사고<input id="admSafe" type="date"></label></div></section>
+ <section><h2>지사 설정</h2><p class="hint" id="siS"></p><p class="warn" id="siW" hidden>근무표가 아직 북서울 것입니다. 이 지사 근무표를 등록하고 맨 위에서 직접 등록을 눌러 주세요.</p>
+  <details id="siD"><summary>지사, 차량, 선임, 날씨 바꾸기</summary>
+  <label class="f">지사 이름<input id="siB" maxlength="12" autocomplete="off"></label>
+  <label class="f">차량 번호 (쉼표로 나눠 적기)<input id="siC" inputmode="text" autocomplete="off"></label><button id="siCf" type="button" class="wide" hidden></button>
+  <p class="f">야간에 쉴 수 있는 차량 (먼저 쉬는 차부터 누르기)</p><div class="chips" id="siN"></div>
+  <label class="f">야간에 가장 적게 나가는 대수<select id="siM"></select></label>
+  <p class="f">선임 순서</p><p class="hint" id="siPh"></p><div class="chips" id="siP"></div><button id="siPx" type="button" class="wide">처음부터 다시 고르기</button>
+  <p class="f">날씨 지역</p><div class="row" style="margin-top:4px"><select id="siG" aria-label="시도"></select><select id="siA" aria-label="시군구"></select></div><button id="siL" type="button" class="wide">현재 위치로</button>
+  <p class="hint" id="siMsg" aria-live="polite"></p>
+  <button id="siR" type="button" class="wide" hidden>처음 값으로 되돌리기</button></details></section>
 </dialog>
 <div class="bar"><div><p id="left" aria-live="polite"></p><div class="act"><button id="copy" type="button">이미지 복사</button><button id="share" type="button" class="go">카톡으로 보내기</button></div></div></div>
-<div id="inst" role="dialog" aria-modal="true" aria-labelledby="instH" hidden><img src="icon-512.png" alt="" width="112" height="112"><h2 id="instH">북서울 조·석회 보고</h2><p id="instT"></p>
+<div id="inst" role="dialog" aria-modal="true" aria-labelledby="instH" hidden><img src="icon-512.png" alt="" width="112" height="112"><h2 id="instH">조·석회 보고</h2><p id="instT"></p>
 <ol id="steps" hidden></ol><button id="instB" type="button" class="go">앱 설치</button><button id="instX" type="button">설치하지 않고 보기</button></div>
 <script src="install.js?v=1"></script>
 <script src="logo.js"></script>
-<script src="setup.js?v=20261225h"></script>
-<script src="risk.js?v=20261225h"></script>
-<script src="board.js?v=20261225h"></script>
+<script src="site.js?v=20261226a"></script>
+<script src="setup.js?v=20261226a"></script>
+<script src="risk.js?v=20261226a"></script>
+<script src="board.js?v=20261226a"></script>
 <script>
 /* 조·석회 보고. 북서울 Report와 별개인 화면이다(사용자 지시: Report에 메뉴·화면을 넣지 않는다).
    근무표만 Report 화면(DUTY)에서 읽어 온다. 못 읽으면 마지막으로 읽은 것, 그것도 없으면 duty.json. 지사별 설정은 config.json.
@@ -129,7 +141,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const CK=[['health','근무자 건강상태'],['alco','음주측정 상태'],['ear','이어셋 업무폰 페어링'],['box','블랙박스 작동 상태'],['mount','휴대폰 거치대'],['carchk','차량일일점검 체크'],['qr','열쇠QR 실시'],['ready','근무자 준비상태 체크']];
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 /* 설치한 앱은 며칠씩 켜져 있으므로, 고칠 때마다 이 값과 config.json의 ver를 같이 올리면 다시 볼 때 새 화면으로 바뀐다 */
-const VER='20261225h';
+const VER='20261226a';
 /* PC 카톡은 공유 창으로 받을 수 없어, PC에서는 이미지를 복사해 대화창에 붙여넣는다 */
 const PC=!/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)&&!(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
 let busy=false,C,M={},pref=load('s1-meet-pref',{}),st,date,shift,manual=false,msg=0,W=null;
@@ -147,21 +159,24 @@ const isLead=r=>!/호$/.test(r.car);
 function people(){const l=rows().length?rows():(M[Object.keys(M).sort().pop()]||[]).map(r=>({car:r[0],n:r[1]}));return l.filter(r=>!isLead(r)).map(r=>r.n)}
 /* 차량 배정: 신입은 본인 차량 고정, 다음은 최고선임. 차가 겹친 사람은 빈 차량 지원(미운영 가능 차량은 나중에) */
 function assign(need){
- const on=rows().filter(r=>!isLead(r)&&r.c===shift).map(r=>({n:r.n,car:r.car.replace('호',''),p:C.newbies.includes(r.n)?0:1+(C.seniors.indexOf(r.n)+1||99)})).sort((a,b)=>a.p-b.p);
+ const on=rows().filter(r=>!isLead(r)&&r.c===shift).map(r=>({n:r.n,car:r.car.replace('호',''),p:C.newbies.concat(C.other?P('newbies').split(/[,.\s]+/):[]).includes(r.n)?0:1+(C.seniors.indexOf(r.n)+1||99)})).sort((a,b)=>a.p-b.p);
  const a=Object.fromEntries(C.cars.map(c=>[c,''])),rest=[],help=[];
  for(const p of on)a[p.car]===''?a[p.car]=p.n:rest.push(p);
  const order=C.cars.filter(c=>!C.nightOffCars.includes(c)).concat(C.nightOffCars.slice().reverse());
  for(const p of rest){const c=order.find(c=>!a[c]);if(c){a[c]=p.n;help.push(c)}}
  /* 26·27호는 비우지 않는다: 비면 미운영 가능 차량에서 신입이 아닌 가장 후순위가 옮겨 간다 */
  for(const c of C.cars.filter(c=>!C.nightOffCars.includes(c)&&!a[c])){const p=on.filter(p=>p.p&&C.nightOffCars.some(k=>a[k]===p.n)).pop();if(p){a[C.cars.find(k=>a[k]===p.n)]='';a[c]=p.n;help.push(c)}}
- if(need===4&&Object.values(a).every(Boolean))a[C.nightOffCars[0]]='';
+ rest4(a,need);
  return{a,help,cnt:on.length};
 }
+/* 야간에 다 나가지 않으면 미운영 가능 차량부터 비운다 */
+function rest4(a,need){const out=[];for(const c of[...C.nightOffCars,...C.cars.filter(c=>!C.nightOffCars.includes(c)).reverse()]){if(C.cars.filter(k=>a[k]).length<=need)break;if(a[c]){a[c]='';out.push(c)}}return out}
 const key=()=>`s1-meet-${date}-${shift}`;
 function openShift(d,s){
  date=d;shift=s;st=load(key(),null);
+ if(st&&Object.keys(st.a).sort().join()!==[...C.cars].sort().join())st=null;/* 차량 설정이 바뀐 뒤 */
  if(!st){
-  const cnt=rows().filter(r=>!isLead(r)&&r.c===s).length,n=s==='A'?5:cnt===5?5:4,x=assign(n);
+  const cnt=rows().filter(r=>!isLead(r)&&r.c===s).length,F=C.cars.length,n=s==='A'?F:Math.max(C.nightMin,Math.min(F,cnt)),x=assign(n);
   st={n,a:x.a,help:x.help,cnt,done:{},ck:{},lead:rows().filter(r=>isLead(r)&&ON.test(r.c)).map(r=>r.n),leadX:'',relay:null,note:'',wx:'',risk:''};
  }
  for(const[i,k]of[['ldX','leadX'],['note','note']])$(i).value=st[k];
@@ -180,12 +195,14 @@ function relay(){if(st.relay)return st.relay;const o=shift==='A'&&load(`s1-meet-
 const WORD=[[[0,1],'맑음'],[[2],'구름 조금'],[[3],'흐림'],[[45,48],'안개'],[[51,53,55],'이슬비'],[[56,57,66,67],'어는 비'],[[61,63,80,81],'비'],[[65,82],'강한 비'],[[71,73,77,85],'눈'],[[75,86],'많은 눈'],[[95,96,99],'뇌우']];
 const word=c=>(WORD.find(w=>w[0].includes(c))||[0,''])[1];
 async function getWx(){
+ const at=C.weather;
  const u=m=>`https://api.open-meteo.com/v1/forecast?latitude=${C.weather.lat}&longitude=${C.weather.lon}&current=temperature_2m,weather_code&hourly=temperature_2m,weather_code,wind_gusts_10m&timezone=Asia%2FSeoul&past_days=1&forecast_days=3${m}`;
  for(const m of['&models=kma_seamless',''])try{
   const j=await(await fetch(u(m),{cache:'no-store'})).json();
+  if(at!==C.weather)return;/* 그 사이 지역이 바뀜 */
   if(j.current?.weather_code!=null){W={...W,err:false,at:Date.now(),cur:j.current,h:j.hourly};draw();getAir();return}
  }catch{}
- if(!W)W={err:true};draw();
+ if(at!==C.weather)return;if(!W)W={err:true};draw();
 }
 /* 미세먼지는 참고용이라 못 받아도 그냥 넘어간다 */
 async function getAir(){try{const j=await(await fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${C.weather.lat}&longitude=${C.weather.lon}&current=pm10,pm2_5&timezone=Asia%2FSeoul`,{cache:'no-store'})).json();W.dust=j.current?.pm10>80||j.current?.pm2_5>35;draw()}catch{}}
@@ -220,7 +237,7 @@ function riskKind(){
  if(x?.live&&W.dust)return['dust','미세먼지 나쁨'];
  return[null,''];
 }
-function riskAuto(){const[k,why]=riskKind(),p=RISK.pick(date,shift,k);return{t:p.t,why:p.wx?why:''}}
+function riskAuto(){const[k,why]=riskKind(),p=RISK.pick(date,shift,k);return{t:C.other?p.t.replace('중랑천','하천'):p.t,why:p.wx?why:''}}
 /* 한 번 보낸 보고는 예보가 바뀌어도 같은 문구를 유지한다 */
 const risk=()=>st.risk?{t:st.risk,why:''}:st.sentRisk||riskAuto();
 const wxText=()=>st.wx||wxInfo().w;
@@ -232,7 +249,7 @@ const P=k=>pref[k]??({newbies:C.newbies.join(','),method:C.method,notices:C.noti
 const leads=()=>st.lead.concat(st.leadX.trim()||[]);
 const leadTxt=()=>leads().length?leads().join(',')+(st.leadX.trim()?'':' '+C.leaderTitle):'';
 function val(k,good){const v=st.ck[k];return!v?'':v.ok?good:'이상 있음'+(v.t?` (${v.t})`:'')}
-const carLines=()=>C.cars.filter(c=>shift==='A'||st.n===5||st.a[c]).map(c=>`${c}호 : ${st.a[c]&&st.done[c]?st.a[c]+' 완료':''}`.trimEnd());
+const carLines=()=>C.cars.filter(c=>shift==='A'||st.n===C.cars.length||st.a[c]).map(c=>`${c}호 : ${st.a[c]&&st.done[c]?st.a[c]+' 완료':''}`.trimEnd());
 function group(ks,good){const b=ks.filter(k=>st.ck[k]&&!st.ck[k].ok);if(b.length)return b.map(k=>`${CK.find(c=>c[0]===k)[1]} ${val(k)}`).join(', ');return ks.every(k=>st.ck[k])?good:''}
 function texts(){
  const nm=shift==='A'?'조회':'석회',ju=shift==='A'?'주간':'야간',md=`${+date.slice(5,7)}/${+date.slice(8)}(${dow(date)})`,n=st.n,ns=P('notices').split('\n').map(s=>s.trim()).filter(Boolean),nb=P('newbies').trim(),sd=safeDays();
@@ -260,7 +277,7 @@ function boardData(){
  const nm=shift==='A'?'조회':'석회',ju=shift==='A'?'주간':'야간',nb=P('newbies').split(/[,.\s]+/).filter(Boolean),bad=CK.filter(([k])=>st.ck[k]&&!st.ck[k].ok).length,nt=st.note.trim(),nx=nextCrew(),state=bad?'bad':todo()?'wait':'ok',ns=noticeList().filter(s=>isWet()||!/우천|악천후|강설/.test(s));
  return{title:nm+' 보고',branch:C.branch+'지사 서비스파트',night:shift==='B',date:`${+date.slice(5,7)}월 ${+date.slice(8)}일`,dow:dow(date)+'요일',area:C.weather.name,wx:wxText(),temp:st.wx?null:wxInfo().t,safe:safeDays(),
   state,shift:ju,head:`${ju} 서비스 ${st.n}대`,
-  cars:C.cars.filter(c=>st.a[c]||st.n===5).map(c=>({no:c,name:st.a[c],done:!!(st.a[c]&&st.done[c]),tag:nb.includes(st.a[c])?'신입':''})),
+  cars:C.cars.filter(c=>st.a[c]||st.n===C.cars.length).map(c=>({no:c,name:st.a[c],done:!!(st.a[c]&&st.done[c]),tag:nb.includes(st.a[c])?'신입':''})),
   checks:CK.map(([k])=>({t:SHORT[k],ok:st.ck[k]?st.ck[k].ok:null,memo:st.ck[k]?.t})),risk:{...risk(),ex:RISK.casesOn(date)},
   info:[...(nt?[['특이사항',nt]]:[]),[nm+' 주관',[leadTxt().replaceAll(',',', '),P('method')].filter(Boolean).join(' · ')],['릴레이콜',relay()?`${relay()} ${C.memberTitle} (${md2(relayDay())} 야간)`:''],...(nb.length?[['1년 미만',nb.join(', ')]]:[]),...(nx?[nx]:[])],
   news:ns.filter(isNew),notices:ns.filter(t=>!isNew(t))}}
@@ -271,7 +288,7 @@ async function boardFile(){await ready;return new File([await toBlob(MeetBoard.d
 
 /* 채워야 보낼 수 있는 것 */
 function blocks(){
- const m=[];
+ const m=[];if(C.other&&MeetSetup.own().src!=='own')return['관리자 설정에서 이 지사 근무표를 등록해 주세요'];
  if(crew().length!==st.n)m.push(`근무자 ${st.n}명 중 ${crew().length}명 배정`);
  if(CK.some(([k])=>st.ck[k]&&!st.ck[k].ok&&!st.ck[k].t.trim()))m.push('이상 내용 입력');
  if(!leads().length)m.push('주관자 선택');if(!wxText())m.push('날씨 입력');if(!relay())m.push('릴레이콜 주관자 선택');
@@ -289,12 +306,13 @@ function draw(){
  $('sA').className=shift==='A'?'on':'';$('sB').className=shift==='B'?'on':'';$('sA').ariaPressed=shift==='A';$('sB').ariaPressed=shift==='B';
  const[cd,cs]=current();$('now').hidden=cd===date&&cs===shift;
  $('wxL').textContent=C.weather.name+' 날씨';if(document.activeElement!==$('wx'))$('wx').value=wxText();if(document.activeElement!==$('risk'))$('risk').value=risk().t;$('wxH').textContent=st.wx?'직접 적은 날씨입니다. 지우면 자동으로 돌아갑니다.':W0.h;
- const none=!rows().length,odd=!none&&(shift==='A'?st.cnt!==5:![4,5].includes(st.cnt));
+ const none=!rows().length,odd=!none&&(shift==='A'?st.cnt!==C.cars.length:st.cnt<C.nightMin||st.cnt>C.cars.length);
  $('err').hidden=!(none||odd);$('err').textContent=none?'이 달 근무표가 아직 없습니다. 근무자를 직접 고르거나 맨 아래 관리자 설정에서 근무표를 등록해 주세요.':`근무표에는 ${shift==='A'?'주간':'야간'} 근무자가 ${st.cnt}명입니다. 명단을 확인해 주세요.`;
  $('carT').textContent=`${+date.slice(5,7)}/${+date.slice(8)}(${dow(date)}) ${shift==='A'?'주간':'야간'} ${st.n}대`;
- $('nRow').hidden=shift==='A';document.querySelectorAll('[data-n]').forEach(b=>{b.className=+b.dataset.n===st.n?'on':'';b.ariaPressed=+b.dataset.n===st.n});
- $('cars').innerHTML=C.cars.map(c=>{const p=st.a[c],off=!p&&st.n===4&&crew().length>=4;
-  return`<div class="car${off?' off':''}"><b>${c}호</b><select data-car="${c}" aria-label="${c}호 근무자" class="${!p&&!off?'need':''}"><option value="">${off||st.n===4?'미운영':'선택'}</option>${names.map(n=>`<option${n===p?' selected':''}>${esc(n)}</option>`).join('')}</select>${p?`<button type="button" data-done="${c}" aria-pressed="${!!st.done[c]}" class="${st.done[c]?'yes':''}">${st.done[c]?'완료 ✓':'확인 전'}</button>`:'<span></span>'}${p&&st.help.includes(c)?'<i>다른 차량 지원 · 실제 차량이 맞는지 확인</i>':''}</div>`}).join('');
+ $('nRow').hidden=shift==='A'||C.nightMin===C.cars.length;if($('nRow').dataset.k!==C.nightMin+'-'+C.cars.length){$('nRow').dataset.k=C.nightMin+'-'+C.cars.length;$('nRow').innerHTML=C.cars.map((_,i)=>i+1).filter(n=>n>=C.nightMin).map(n=>`<button type="button" data-n="${n}">야간 ${n}대</button>`).join('')}
+ document.querySelectorAll('[data-n]').forEach(b=>{b.className=+b.dataset.n===st.n?'on':'';b.ariaPressed=+b.dataset.n===st.n});
+ $('cars').innerHTML=C.cars.map(c=>{const p=st.a[c],off=!p&&st.n<C.cars.length&&crew().length>=st.n;
+  return`<div class="car${off?' off':''}"><b>${c}호</b><select data-car="${c}" aria-label="${c}호 근무자" class="${!p&&!off?'need':''}"><option value="">${off||st.n<C.cars.length?'미운영':'선택'}</option>${names.map(n=>`<option${n===p?' selected':''}>${esc(n)}</option>`).join('')}</select>${p?`<button type="button" data-done="${c}" aria-pressed="${!!st.done[c]}" class="${st.done[c]?'yes':''}">${st.done[c]?'완료 ✓':'확인 전'}</button>`:'<span></span>'}${p&&st.help.includes(c)?'<i>다른 차량 지원 · 실제 차량이 맞는지 확인</i>':''}</div>`}).join('');
  if(CK.some(([k])=>st.ck[k]&&!st.ck[k].ok))$('ckD').open=true;if(!leads().length)$('setD').open=true;
  if(!(document.activeElement?.dataset.t))$('cks').innerHTML=CK.map(([k,l])=>{const v=st.ck[k];return`<div class="ck"><span>${l}</span><button type="button" data-ok="${k}" aria-pressed="${!!v?.ok}" class="${v?.ok?'yes':''}">이상 없음</button><button type="button" data-bad="${k}" aria-pressed="${!!v&&!v.ok}" class="${v&&!v.ok?'bad':''}">이상</button>${v&&!v.ok?`<input data-t="${k}" value="${esc(v.t)}" aria-label="${l} 이상 내용" placeholder="예: 027호 불량, 교체 예정">`:''}</div>`}).join('');
  $('ldT').textContent=nm+' 주관자';const L=[...new Set((M[date.slice(0,7)]||M[Object.keys(M).sort().pop()]||[]).filter(r=>!/호$/.test(r[0])).map(r=>r[1]))];
@@ -311,7 +329,7 @@ function draw(){
 
 /* 조작 */
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.n){st.n=+d.n;const f=crew();if(st.n===4&&f.length===5){const c=C.nightOffCars[0];st.a[c]='';delete st.done[c]}keep()}
+ if(d.n){st.n=+d.n;rest4(st.a,st.n).forEach(c=>delete st.done[c]);keep()}
  else if(d.done){st.done[d.done]=!st.done[d.done];keep()}
  else if(d.ok){st.ck[d.ok]=st.ck[d.ok]?.ok?undefined:{ok:true};keep()}
  else if(d.bad){const v=st.ck[d.bad];st.ck[d.bad]=v&&!v.ok?undefined:{ok:false,t:''};keep();document.querySelector(`[data-t="${d.bad}"]`)?.focus()}
@@ -323,7 +341,7 @@ $('cars').addEventListener('change',e=>{const c=e.target.dataset.car,n=e.target.
  if(from){st.a[from]=st.a[c];delete st.done[from]}
  st.a[c]=n;delete st.done[c];st.help=st.help.filter(k=>k!==c&&k!==from);
  /* 야간 4대에서 쉬는 차에 새 사람을 넣어 5명이 되면 5대로 */
- if(shift==='B'&&crew().length===5)st.n=5;
+ if(shift==='B'&&crew().length>st.n)st.n=crew().length;
  if(shift==='B'&&st.relay&&!crew().some(k=>st.a[k]===st.relay))st.relay=null;keep()});
 $('cks').addEventListener('input',e=>{const k=e.target.dataset.t;if(k){st.ck[k].t=e.target.value;keep()}});
 $('cks').addEventListener('focusout',e=>{if(e.target.dataset.t&&!e.relatedTarget)setTimeout(draw)});
@@ -351,13 +369,16 @@ function parseDuty(t){const i=t.indexOf('/*DUTY_START*/'),j=t.indexOf('/*DUTY_EN
  const m={};for(const x of t.slice(i,j).matchAll(/"(\d{4}-\d\d)":(\[\[[\s\S]*?\]\])/g))try{m[x[1]]=JSON.parse(x[2])}catch{return null}
  return Object.keys(m).length?{m,i}:null}
 /* 무사고: 일일업무보고(daily.html)와 똑같이 Report 관리지표의 북서울 최근 사고일에서 보고 날짜까지의 일수. 집계가 여러 번 들어 있어 가장 최근 것을 쓴다 */
-function parseSafe(t){const x=[...t.matchAll(new RegExp(`\\["${C.branch}",\\s*[\\d.]+,\\s*\\d+,\\s*"(\\d\\d-\\d\\d-\\d\\d)",\\s*(\\d+),\\s*"(\\d\\d-\\d\\d-\\d\\d)",\\s*(\\d+)`,'g'))].map(m=>({car:'20'+m[1],safe:'20'+m[3],at:Date.parse('20'+m[3])+m[4]*864e5})).sort((a,b)=>b.at-a.at)[0];return x?{car:x.car,safe:x.safe}:null}
+function parseSafe(t){const x=[...t.matchAll(new RegExp(`\\["${C.home}",\\s*[\\d.]+,\\s*\\d+,\\s*"(\\d\\d-\\d\\d-\\d\\d)",\\s*(\\d+),\\s*"(\\d\\d-\\d\\d-\\d\\d)",\\s*(\\d+)`,'g'))].map(m=>({car:'20'+m[1],safe:'20'+m[3],at:Date.parse('20'+m[3])+m[4]*864e5})).sort((a,b)=>b.at-a.at)[0];return x?{car:x.car,safe:x.safe}:null}
 function safeDays(){const o=MeetSetup.own(),c=o.src==='own'?o.safe:load('s1-meet-duty',null)?.safe;return c?[['차량 무사고',c.car],['안전 무사고',c.safe]].filter(x=>x[1]&&date>=x[1]).map(([n,x])=>[n,Math.round((Date.parse(date)-Date.parse(x))/864e5)]):[]}
 /* 근무표를 가져오는 곳(관리자 설정). 직접 등록을 고른 기기에서는 Report를 읽지 않는다 */
 let reportM={};
+let BASE;
 const useRoster=()=>{const o=MeetSetup.own();M=o.src==='own'?o.m:reportM};
 /* 설정이 바뀌면 아직 확인하지 않은 보고는 새 근무표로 다시 채우고, 이미 확인한 보고는 그대로 둔다 */
 function rosterChanged(){useRoster();const s=load(key(),null);if(s&&!Object.values(s.done).some(Boolean))localStorage.removeItem(key());openShift(date,shift);readRoster()}
+/* 지사 설정이 바뀌었을 때 */
+function siteChanged(wx){C=MeetSite.merge(BASE);if(wx)W=null;rosterChanged();if(wx)getWx()}
 async function readRoster(){
  if(MeetSetup.own().src==='own')return;
  const old=load('s1-meet-duty',null),R=C.roster;let ver='';
@@ -376,13 +397,15 @@ async function readRoster(){
 (async()=>{
  document.querySelectorAll('[data-s1]').forEach(i=>i.src=S1LOGO.src);
  const get=async f=>{const r=await fetch(f+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;return r.json()};
- try{C=await get('config.json');save('s1-meet-conf',C)}catch{C=load('s1-meet-conf',null)}
+ try{BASE=await get('config.json');save('s1-meet-conf',BASE)}catch{BASE=load('s1-meet-conf',null)}
+ C=MeetSite.merge(BASE);
  reportM=load('s1-meet-duty',null)?.m;if(!reportM)try{reportM=(await get('duty.json')).months}catch{reportM={}}
  useRoster();
  if(!C){$('err').hidden=false;$('err').textContent='화면을 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 열어 주세요.';return}
  try{const old=addDay(kst().slice(0,10),-14);Object.keys(localStorage).forEach(k=>{const m=/^s1-meet-(\d{4}-\d\d-\d\d)-/.exec(k);if(m&&m[1]<old)localStorage.removeItem(k)})}catch{}
  if(!pref.seen){pref.seen=Object.fromEntries(noticeList().map(t=>[t,'']));save('s1-meet-pref',pref)}
- MeetSetup.init({report:()=>reportM,today:()=>kst().slice(0,10),changed:rosterChanged});
+ MeetSetup.init({report:()=>reportM,today:()=>kst().slice(0,10),changed:rosterChanged,conf:()=>C});
+ MeetSite.init({conf:()=>C,own:()=>MeetSetup.own().src==='own',rows:()=>{const o=MeetSetup.own().m,m=C.other||MeetSetup.own().src==='own'?o:M,k=Object.keys(m).sort().pop();return k?m[k]:[]},changed:siteChanged});
  openShift(...current());getWx();readRoster();
 })();
 }
