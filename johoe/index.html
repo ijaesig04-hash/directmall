@@ -56,7 +56,7 @@ summary{cursor:pointer;font-weight:750;color:var(--navy);min-height:32px;display
  <div class="top"><img data-s1 alt="에스원"><h1 id="ttl">조·석회 보고</h1><button id="instGo" type="button" hidden>앱 설치</button></div>
  <div class="row"><button id="sA" type="button">조회 · 주간</button><button id="sB" type="button">석회 · 야간</button></div>
  <div class="row"><input id="date" type="date" aria-label="근무 날짜"><button id="now" type="button">지금으로</button></div>
- <div class="wx"><label for="wx" id="wxL">날씨</label><input id="wx" autocomplete="off"><p class="hint" id="wxH" aria-live="polite">날씨를 불러오는 중</p></div>
+ <div class="wx"><label for="wx" id="wxL">날씨</label><input id="wx" autocomplete="off"><p class="hint" id="wxH" aria-live="polite">날씨를 불러오는 중</p><label for="risk">위험예지</label><input id="risk" autocomplete="off"></div>
 </div></header>
 <main>
  <p class="warn" id="err" hidden></p>
@@ -70,7 +70,7 @@ summary{cursor:pointer;font-weight:750;color:var(--navy);min-height:32px;display
  <section><details id="setD"><summary>주관자 · 공지 · 신입사원</summary>
   <p class="f" id="ldT" style="margin-bottom:4px">주관자</p><div class="chips" id="lds"></div>
   <label class="f">주관자 직접 입력<input id="ldX" autocomplete="off" placeholder="명단에 없을 때만"></label>
-  <label class="f">공지 및 교육 내용 (한 줄에 하나)<textarea id="notices" rows="6"></textarea></label>
+  <label class="f">공지 및 교육 내용 (한 줄에 하나, 새로 적은 줄에는 하루 동안 NEW가 붙습니다)<textarea id="notices" rows="6"></textarea></label>
   <p class="hint">이미지와 간단 양식에서는 ‘우천’, ‘악천후’, ‘강설’이 들어간 줄은 비나 눈이 올 때만 나옵니다.</p>
   <label class="f">1년 미만 신입사원 (쉼표로 구분)<input id="newbies" autocomplete="off"></label>
   <label class="f">실시방법<input id="method" autocomplete="off"></label>
@@ -85,7 +85,7 @@ summary{cursor:pointer;font-weight:750;color:var(--navy);min-height:32px;display
 <ol id="steps" hidden></ol><button id="instB" type="button" class="go">앱 설치</button><button id="instX" type="button">설치하지 않고 보기</button></div>
 <script src="install.js?v=1"></script>
 <script src="logo.js"></script>
-<script src="board.js?v=20261223b"></script>
+<script src="board.js?v=20261225b"></script>
 <script>
 /* 조·석회 보고. 북서울 Report와 별개인 화면이다(사용자 지시: Report에 메뉴·화면을 넣지 않는다).
    근무표만 Report 화면(DUTY)에서 읽어 온다. 못 읽으면 마지막으로 읽은 것, 그것도 없으면 duty.json. 지사별 설정은 config.json.
@@ -98,7 +98,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const CK=[['health','근무자 건강상태'],['alco','음주측정 상태'],['ear','이어셋 업무폰 페어링'],['box','블랙박스 작동 상태'],['mount','휴대폰 거치대'],['carchk','차량일일점검 체크'],['qr','열쇠QR 실시'],['ready','근무자 준비상태 체크']];
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 /* 설치한 앱은 며칠씩 켜져 있으므로, 고칠 때마다 이 값과 config.json의 ver를 같이 올리면 다시 볼 때 새 화면으로 바뀐다 */
-const VER='20261223d';
+const VER='20261225b';
 /* PC 카톡은 공유 창으로 받을 수 없어, PC에서는 이미지를 복사해 대화창에 붙여넣는다 */
 const PC=!/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)&&!(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
 let busy=false,C,M={},pref=load('s1-meet-pref',{}),st,date,shift,manual=false,msg=0,W=null;
@@ -131,7 +131,7 @@ function openShift(d,s){
  date=d;shift=s;st=load(key(),null);
  if(!st){
   const cnt=rows().filter(r=>!isLead(r)&&r.c===s).length,n=s==='A'?5:cnt===5?5:4,x=assign(n);
-  st={n,a:x.a,help:x.help,cnt,done:{},ck:{},lead:rows().filter(r=>isLead(r)&&ON.test(r.c)).map(r=>r.n),leadX:'',relay:null,note:'',wx:''};
+  st={n,a:x.a,help:x.help,cnt,done:{},ck:{},lead:rows().filter(r=>isLead(r)&&ON.test(r.c)).map(r=>r.n),leadX:'',relay:null,note:'',wx:'',risk:''};
  }
  for(const[i,k]of[['ldX','leadX'],['note','note']])$(i).value=st[k];
  msg=0;draw();
@@ -149,13 +149,15 @@ function relay(){if(st.relay)return st.relay;const o=shift==='A'&&load(`s1-meet-
 const WORD=[[[0,1],'맑음'],[[2],'구름 조금'],[[3],'흐림'],[[45,48],'안개'],[[51,53,55],'이슬비'],[[56,57,66,67],'어는 비'],[[61,63,80,81],'비'],[[65,82],'강한 비'],[[71,73,77,85],'눈'],[[75,86],'많은 눈'],[[95,96,99],'뇌우']];
 const word=c=>(WORD.find(w=>w[0].includes(c))||[0,''])[1];
 async function getWx(){
- const u=m=>`https://api.open-meteo.com/v1/forecast?latitude=${C.weather.lat}&longitude=${C.weather.lon}&current=temperature_2m,weather_code&hourly=temperature_2m,weather_code&timezone=Asia%2FSeoul&past_days=1&forecast_days=3${m}`;
+ const u=m=>`https://api.open-meteo.com/v1/forecast?latitude=${C.weather.lat}&longitude=${C.weather.lon}&current=temperature_2m,weather_code&hourly=temperature_2m,weather_code,wind_gusts_10m&timezone=Asia%2FSeoul&past_days=1&forecast_days=3${m}`;
  for(const m of['&models=kma_seamless',''])try{
   const j=await(await fetch(u(m),{cache:'no-store'})).json();
-  if(j.current?.weather_code!=null){W={at:Date.now(),cur:j.current,h:j.hourly};draw();return}
+  if(j.current?.weather_code!=null){W={...W,err:false,at:Date.now(),cur:j.current,h:j.hourly};draw();getAir();return}
  }catch{}
  if(!W)W={err:true};draw();
 }
+/* 미세먼지는 참고용이라 못 받아도 그냥 넘어간다 */
+async function getAir(){try{const j=await(await fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${C.weather.lat}&longitude=${C.weather.lon}&current=pm10,pm2_5&timezone=Asia%2FSeoul`,{cache:'no-store'})).json();W.dust=j.current?.pm10>80||j.current?.pm2_5>35;draw()}catch{}}
 /* 지금 근무면 현재 날씨, 다른 날이면 교대 시각(06시·18시) 예보 */
 function wxInfo(){
  if(!W)return{w:'',h:'날씨를 불러오는 중'};
@@ -163,13 +165,32 @@ function wxInfo(){
  const s=`${date}T${shift==='A'?'06':'18'}:00`,i=W.h.time.indexOf(s),[cd,cs]=current(),live=cd===date&&cs===shift;
  if(!live&&i<0)return{w:'',h:'이 날짜의 예보가 없습니다. 직접 적어 주세요.'};
  const code=live?W.cur.weather_code:W.h.weather_code[i],t=live?W.cur.temperature_2m:W.h.temperature_2m[i];
+ const x={live,codes:[code],min:t,max:t,gust:0};
  let h=`${C.weather.name} ${live?'현재':'교대 시각 예보'} ${Math.round(t)}℃`,wet=code>=51;
  if(i>=0){const now=kst().slice(0,13)+':00',R=[...Array(13).keys()].map(k=>i+k).filter(k=>W.h.time[k]&&W.h.weather_code[k]!=null&&(!live||W.h.time[k]>=now));
   const T=R.map(k=>W.h.temperature_2m[k]).filter(v=>v!=null),r=R.find(k=>W.h.weather_code[k]>=51);
+  x.codes.push(...R.map(k=>W.h.weather_code[k]));x.min=Math.min(t,...T);x.max=Math.max(t,...T);x.gust=Math.max(0,...R.map(k=>W.h.wind_gusts_10m?.[k]||0));if(r!=null)x.at=+W.h.time[r].slice(11,13);
   if(T.length)h+=` · 근무 중 최저 ${Math.round(Math.min(...T))}℃`;
   if(r!=null){wet=true;h+=` · ${+W.h.time[r].slice(11,13)}시경 ${word(W.h.weather_code[r])} 예보`}}
- return{w:word(code),h,wet,t:Math.round(t)};
+ return{w:word(code),h,wet,t:Math.round(t),x};
 }
+/* 오늘의 위험예지: 근무 시간 예보에서 가장 위험한 것 하나를 고른다. 예보가 무난하면 요일마다 기본 수칙을 돌린다 */
+const RULES=['교차로 일단 멈춤, 좌우 확인','졸음운전 주의, 무리한 출동 금지','골목길 서행, 보행자 먼저','차간거리 확보, 급제동 금지','하차 전 주변 차량 확인','사다리 작업 전 고정 상태 확인','출발 전 안전띠와 타이어 확인'];
+function riskAuto(){
+ const i=wxInfo(),x=i.x,k=st.wx?MeetBoard.kind(st.wx):null,has=(...L)=>!st.wx&&!!x&&x.codes.some(c=>L.includes(c)),min=x?Math.round(x.min):null,max=x?Math.round(x.max):null,at=x?.at!=null&&!st.wx&&x.codes[0]<51?`${x.at}시경 `:'';
+ if(has(95,96,99)||/뇌우/.test(st.wx))return{t:'낙뢰 주의, 옥상·사다리 작업 피하기',why:at+'뇌우'};
+ if(has(71,73,75,77,85,86)||k?.snow)return{t:'눈길 서행, 차간거리 두 배로',why:at+'눈'+(min!=null?`, 최저 ${min}℃`:'')};
+ if(has(56,57,66,67)||((has(51,53,55,61,63,65,80,81,82)||k?.wet)&&min!=null&&min<=0))return{t:'도로 살얼음 주의, 고가·다리 위 서행',why:at+`비, 최저 ${min}℃`};
+ if(has(51,53,55,61,63,65,80,81,82)||k?.wet)return{t:'빗길 감속, 차간거리 넉넉히',why:at+'비'};
+ if(has(45,48)||k?.fog)return{t:'안개 구간 전조등 켜고 서행',why:'안개'};
+ if(x&&x.gust>=50)return{t:'강풍 주의, 사다리·옥외 작업 조심',why:`순간풍속 ${Math.round(x.gust/3.6)}m/s`};
+ if(min!=null&&min<=-10)return{t:'한파 주의, 방한 장구 착용하고 서행',why:`최저 ${min}℃`};
+ if(max!=null&&max>=33)return{t:'폭염 주의, 물 자주 마시고 그늘에서 쉬기',why:`최고 ${max}℃`};
+ if(min!=null&&min<=0)return{t:'새벽 결빙 주의, 이면도로·경사로 서행',why:`최저 ${min}℃`};
+ if(x?.live&&W.dust)return{t:'미세먼지 나쁨, 야외 작업 때 마스크 착용',why:'미세먼지 나쁨'};
+ return{t:RULES[new Date(date+'T00:00:00Z').getUTCDay()],why:''};
+}
+const risk=()=>st.risk?{t:st.risk,why:''}:riskAuto();
 const wxText=()=>st.wx||wxInfo().w;
 const isWet=()=>st.wx?/비|눈|뇌우|소나기|진눈/.test(st.wx):!!wxInfo().wet;
 
@@ -182,10 +203,10 @@ function val(k,good){const v=st.ck[k];return!v?'':v.ok?good:'이상 있음'+(v.t
 const carLines=()=>C.cars.filter(c=>shift==='A'||st.n===5||st.a[c]).map(c=>`${c}호 : ${st.a[c]&&st.done[c]?st.a[c]+' 완료':''}`.trimEnd());
 function group(ks,good){const b=ks.filter(k=>st.ck[k]&&!st.ck[k].ok);if(b.length)return b.map(k=>`${CK.find(c=>c[0]===k)[1]} ${val(k)}`).join(', ');return ks.every(k=>st.ck[k])?good:''}
 function texts(){
- const nm=shift==='A'?'조회':'석회',ju=shift==='A'?'주간':'야간',md=`${+date.slice(5,7)}/${+date.slice(8)}(${dow(date)})`,n=st.n,ns=P('notices').split('\n').map(s=>s.trim()).filter(Boolean),nb=P('newbies').trim();
+ const nm=shift==='A'?'조회':'석회',ju=shift==='A'?'주간':'야간',md=`${+date.slice(5,7)}/${+date.slice(8)}(${dow(date)})`,n=st.n,ns=P('notices').split('\n').map(s=>s.trim()).filter(Boolean),nb=P('newbies').trim(),sd=safeDays();
  if((pref.fmt||'s')==='s'){
   const use=ns.filter(s=>isWet()||!/우천|악천후|강설/.test(s));
-  return[[`[${C.branch}지사 ${nm} 완료 보고]`,`■ ${md} ${ju} ${n}명 · 서비스 ${n}대`,`■ 주관 : ${leadTxt()} (${P('method')})`,`■ 날씨 : ${wxText()}`,'■ 근무자',...carLines(),
+  return[[`[${C.branch}지사 ${nm} 완료 보고]`,`■ ${md} ${ju} ${n}명 · 서비스 ${n}대`,`■ 주관 : ${leadTxt()} (${P('method')})`,`■ 날씨 : ${wxText()}`,...(sd.length?[`■ 무사고 : ${sd.map(([n,x])=>`${n.slice(0,2)} ${x}일`).join(' · ')}`]:[]),'■ 근무자',...carLines(),
    `■ 건강·음주측정 : ${group(['health','alco'],'양호')}`,`■ 이어셋·블랙박스·거치대 : ${group(['ear','box','mount'],n+'대 이상무')}`,`■ 차량점검·열쇠QR·준비상태 : ${group(['carchk','qr','ready'],'완료')}`,
    `■ 특이사항 : ${st.note.trim()||'없음'}`,...(use.length?['■ 공지',...use.map(s=>'*'+s)]:[]),...(nb?[`■ 1년미만 신입 : ${nb}`]:[]),`■ 심야 릴레이콜(${md2(relayDay())} 야간) : ${relay()?relay()+' '+C.memberTitle:''}`].map(s=>s.trimEnd()).join('\n')];
  }
@@ -196,14 +217,21 @@ function texts(){
    `■ 지역날씨 : ${wxText()}`,`■ 특이사항 : ${st.note.trim()}`,'■ 공지 및 교육 내용',...ns.map(s=>'*'+s),'',...(nb?['■ 1년미만 신입사원 :',nb+C.memberTitle]:[]),'■ 심야시간 릴레이콜 주관자',`• 주관자 ${relay()?relay()+' '+C.memberTitle:''}`].map(s=>s.trimEnd()).join('\n')];
 }
 /* 카톡에 보내는 이미지. 출동과 서비스는 같은 말이라 '서비스 N대'로만 적는다(사용자 지시) */
-const SHORT={health:'건강상태',alco:'음주측정',ear:'이어셋 페어링',box:'블랙박스',mount:'휴대폰 거치대',carchk:'차량 일일점검',qr:'열쇠 QR',ready:'근무 준비상태'};
+const SHORT={health:'건강',alco:'음주측정',ear:'이어셋',box:'블랙박스',mount:'거치대',carchk:'차량점검',qr:'열쇠QR',ready:'준비상태'};
+/* 새 공지: 보낸 적 없는 공지와 보낸 지 하루가 안 된 공지에 NEW를 붙여 모든 조가 한 번씩 보게 한다. 처음 쓰는 기기에서는 지금 있는 공지를 모두 기존 공지로 본다 */
+const noticeList=()=>P('notices').split('\n').map(s=>s.trim()).filter(Boolean);
+const isNew=t=>{const d=pref.seen?.[t];return pref.seen?d===undefined||(d!==''&&d>=addDay(date,-1)):false};
+function markSeen(){const o=pref.seen||{};pref.seen=Object.fromEntries(noticeList().map(t=>[t,o[t]??date]));save('s1-meet-pref',pref)}
+/* 다음 근무: 석회에는 내일 주간, 조회에는 오늘 야간 (근무표 기준) */
+function nextCrew(){const d=shift==='A'?date:addDay(date,1),c=shift==='A'?'B':'A',L=rows(d).filter(r=>!isLead(r)&&r.c===c).map(r=>r.n);return L.length?[shift==='A'?'오늘 야간':'내일 주간',L.join(', ')]:null}
 function boardData(){
- const nm=shift==='A'?'조회':'석회',ju=shift==='A'?'주간':'야간',nb=P('newbies').split(/[,.\s]+/).filter(Boolean),bad=CK.some(([k])=>st.ck[k]&&!st.ck[k].ok),nt=st.note.trim();
- return{title:nm+' 완료 보고',sub:C.branch+'지사 서비스파트',head:`${ju} 근무 교대`,date:`${+date.slice(5,7)}월 ${+date.slice(8)}일`,dow:dow(date)+'요일',shift:ju,n:st.n,area:C.weather.name,wx:wxText(),temp:st.wx?null:wxInfo().t,
-  state:bad?'bad':todo()?'wait':'ok',cars:C.cars.filter(c=>st.a[c]||st.n===5).map(c=>({no:c,name:st.a[c],done:!!(st.a[c]&&st.done[c]),tag:nb.includes(st.a[c])?'신입':''})),
-  checks:CK.map(([k])=>({t:SHORT[k],ok:st.ck[k]?st.ck[k].ok:null,memo:st.ck[k]?.t})),
-  info:[[nm+' 주관',[leadTxt().replaceAll(',',', '),P('method')].filter(Boolean).join(' · ')],['근무 차량',`서비스 ${st.n}대`],['심야 릴레이콜',relay()?`${relay()} ${C.memberTitle} (${md2(relayDay())} 야간)`:''],...(nb.length?[['1년 미만 신입',nb.join(', ')]]:[]),['특이사항',nt||'없음']],
-  notices:P('notices').split('\n').map(s=>s.trim()).filter(s=>s&&(isWet()||!/우천|악천후|강설/.test(s)))}}
+ const nm=shift==='A'?'조회':'석회',ju=shift==='A'?'주간':'야간',nb=P('newbies').split(/[,.\s]+/).filter(Boolean),bad=CK.filter(([k])=>st.ck[k]&&!st.ck[k].ok).length,nt=st.note.trim(),nx=nextCrew(),state=bad?'bad':todo()?'wait':'ok',ns=noticeList().filter(s=>isWet()||!/우천|악천후|강설/.test(s));
+ return{title:nm+' 보고',branch:C.branch+'지사 서비스파트',night:shift==='B',date:`${+date.slice(5,7)}월 ${+date.slice(8)}일`,dow:dow(date)+'요일',area:C.weather.name,wx:wxText(),temp:st.wx?null:wxInfo().t,safe:safeDays(),
+  state,big:state==='wait'?`${ju} 교대 확인 중`:`${ju} 서비스 ${st.n}대 교대 완료`,small:state==='wait'?'확인하고 보내면 결과가 표시됩니다':bad?`이상 ${bad}건, 아래 내용 확인 바랍니다`:'전원 이상 없음',
+  cars:C.cars.filter(c=>st.a[c]||st.n===5).map(c=>({no:c,name:st.a[c],done:!!(st.a[c]&&st.done[c]),tag:nb.includes(st.a[c])?'신입':''})),
+  checks:CK.map(([k])=>({t:SHORT[k],ok:st.ck[k]?st.ck[k].ok:null,memo:st.ck[k]?.t})),risk:risk(),
+  info:[...(nt?[['특이사항',nt]]:[]),[nm+' 주관',[leadTxt().replaceAll(',',', '),P('method')].filter(Boolean).join(' · ')],['릴레이콜',relay()?`${relay()} ${C.memberTitle} (${md2(relayDay())} 야간)`:''],...(nb.length?[['1년 미만',nb.join(', ')]]:[]),...(nx?[nx]:[])],
+  news:ns.filter(isNew),notices:ns.filter(t=>!isNew(t))}}
 const ready=MeetBoard.fonts(),toBlob=c=>new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(Error('image')),'image/png'));
 let bT=0,bN=0,bUrl='';
 function showBoard(){clearTimeout(bT);bT=setTimeout(async()=>{await ready;const n=++bN,b=await toBlob(MeetBoard.draw(boardData()));if(n!==bN)return;if(bUrl)URL.revokeObjectURL(bUrl);$('board').src=bUrl=URL.createObjectURL(b)},120)}
@@ -220,7 +248,7 @@ function blocks(){
 /* 아직 사람이 확인하지 않은 것이 있는지 */
 const todo=()=>crew().some(c=>!st.done[c])||CK.some(([k])=>!st.ck[k]);
 /* 보내기 버튼이 곧 확인이다. 이상으로 표시한 항목은 그대로 둔다 */
-function confirmAll(){crew().forEach(c=>st.done[c]=true);CK.forEach(([k])=>st.ck[k]??={ok:true});keep()}
+function confirmAll(){crew().forEach(c=>st.done[c]=true);CK.forEach(([k])=>st.ck[k]??={ok:true});markSeen();keep()}
 
 /* 화면 */
 function draw(){
@@ -228,7 +256,7 @@ function draw(){
  $('ttl').textContent=`${C.branch}지사 ${nm} 보고`;$('date').value=date;
  $('sA').className=shift==='A'?'on':'';$('sB').className=shift==='B'?'on':'';$('sA').ariaPressed=shift==='A';$('sB').ariaPressed=shift==='B';
  const[cd,cs]=current();$('now').hidden=cd===date&&cs===shift;
- $('wxL').textContent=C.weather.name+' 날씨';if(document.activeElement!==$('wx'))$('wx').value=wxText();$('wxH').textContent=st.wx?'직접 적은 날씨입니다. 지우면 자동으로 돌아갑니다.':W0.h;
+ $('wxL').textContent=C.weather.name+' 날씨';if(document.activeElement!==$('wx'))$('wx').value=wxText();if(document.activeElement!==$('risk'))$('risk').value=risk().t;$('wxH').textContent=st.wx?'직접 적은 날씨입니다. 지우면 자동으로 돌아갑니다.':W0.h;
  const none=!rows().length,odd=!none&&(shift==='A'?st.cnt!==5:![4,5].includes(st.cnt));
  $('err').hidden=!(none||odd);$('err').textContent=none?'이 달 근무표가 아직 없습니다. 근무자를 직접 골라 주세요.':`근무표에는 ${shift==='A'?'주간':'야간'} 근무자가 ${st.cnt}명입니다. 명단을 확인해 주세요.`;
  $('carT').textContent=`${+date.slice(5,7)}/${+date.slice(8)}(${dow(date)}) ${shift==='A'?'주간':'야간'} ${st.n}대`;
@@ -271,6 +299,7 @@ $('sA').onclick=()=>{manual=true;openShift(date,'A')};$('sB').onclick=()=>{manua
 $('date').onchange=e=>{if(e.target.value){manual=true;openShift(e.target.value,shift)}else draw()};
 $('now').onclick=()=>{manual=false;openShift(...current())};
 $('wx').oninput=e=>{st.wx=e.target.value.trim();keep()};$('wx').onblur=()=>draw();
+$('risk').oninput=e=>{st.risk=e.target.value.trim();keep()};$('risk').onblur=()=>draw();
 $('ldX').oninput=e=>{st.leadX=e.target.value;keep()};$('note').oninput=e=>{st.note=e.target.value;keep()};
 $('relay').onchange=e=>{st.relay=e.target.value||null;keep()};
 for(const k of['notices','newbies','method'])$(k).oninput=e=>{pref[k]=e.target.value;save('s1-meet-pref',pref);draw()};
@@ -285,20 +314,24 @@ $('share').onclick=async e=>{const b=e.currentTarget;if(PC||!navigator.canShare)
 document.addEventListener('visibilitychange',()=>{if(document.hidden||!C)return;const c=current();if(!manual&&(c[0]!==date||c[1]!==shift))openShift(...c);if(!W?.at||Date.now()-W.at>6e5){getWx();readRoster();newVer()}});
 
 async function newVer(){try{const c=await(await fetch('config.json?t='+Date.now(),{cache:'no-store'})).json();if(!c.ver||c.ver===VER||sessionStorage.getItem('s1-johoe-re')===c.ver)return;sessionStorage.setItem('s1-johoe-re',c.ver);location.reload()}catch{}}
-/* Report 화면은 10MB라 근무표가 든 부분만 받는다. Report가 바뀌었을 때(ver.txt)만 다시 받는다 */
+/* Report 화면은 10MB라 근무표와 관리지표가 든 부분만 받는다. Report가 바뀌었을 때(ver.txt)만 다시 받는다 */
 function parseDuty(t){const i=t.indexOf('/*DUTY_START*/'),j=t.indexOf('/*DUTY_END*/',i);if(i<0||j<0)return null;
  const m={};for(const x of t.slice(i,j).matchAll(/"(\d{4}-\d\d)":(\[\[[\s\S]*?\]\])/g))try{m[x[1]]=JSON.parse(x[2])}catch{return null}
  return Object.keys(m).length?{m,i}:null}
+/* 무사고: 일일업무보고(daily.html)와 똑같이 Report 관리지표의 북서울 최근 사고일에서 보고 날짜까지의 일수. 집계가 여러 번 들어 있어 가장 최근 것을 쓴다 */
+function parseSafe(t){const x=[...t.matchAll(new RegExp(`\\["${C.branch}",\\s*[\\d.]+,\\s*\\d+,\\s*"(\\d\\d-\\d\\d-\\d\\d)",\\s*(\\d+),\\s*"(\\d\\d-\\d\\d-\\d\\d)",\\s*(\\d+)`,'g'))].map(m=>({car:'20'+m[1],safe:'20'+m[3],at:Date.parse('20'+m[3])+m[4]*864e5})).sort((a,b)=>b.at-a.at)[0];return x?{car:x.car,safe:x.safe}:null}
+function safeDays(){const c=load('s1-meet-duty',null)?.safe;return c?[['차량 무사고',c.car],['안전 무사고',c.safe]].filter(x=>date>=x[1]).map(([n,x])=>[n,Math.round((Date.parse(date)-Date.parse(x))/864e5)]):[]}
 async function readRoster(){
  const old=load('s1-meet-duty',null),R=C.roster;let ver='';
  try{const r=await fetch(R.ver+'?t='+Date.now(),{cache:'no-store'});if(r.ok)ver=(await r.text()).trim()}catch{}
- if(!ver||old?.ver===ver)return;
- const at=old?.at||R.at,from=Math.max(0,at-2e5);
+ if(!ver||old?.ver===ver&&old.safe)return;
+ const at=old?.at||R.at,from=Math.max(0,at-45e4);
  for(const h of[{Range:`bytes=${from}-${at+4e5}`},{}])try{
   const r=await fetch(R.page+'?t='+Date.now(),{cache:'no-store',headers:h});if(!r.ok)continue;
   const t=await r.text(),d=parseDuty(t);if(!d)continue;
+  const safe=parseSafe(t);if(!safe&&r.status===206)continue
   const pos=(r.status===206?from:0)+new TextEncoder().encode(t.slice(0,d.i)).length;
-  M=Object.fromEntries(Object.entries(d.m).sort().slice(-4));save('s1-meet-duty',{ver,at:pos,m:M});
+  M=Object.fromEntries(Object.entries(d.m).sort().slice(-4));save('s1-meet-duty',{ver,at:pos,m:M,safe});
   if(!load(key(),null))openShift(date,shift);else draw();return;
  }catch{}
 }
@@ -309,6 +342,7 @@ async function readRoster(){
  M=load('s1-meet-duty',null)?.m;if(!M)try{M=(await get('duty.json')).months}catch{M={}}
  if(!C){$('err').hidden=false;$('err').textContent='화면을 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 열어 주세요.';return}
  try{const old=addDay(kst().slice(0,10),-14);Object.keys(localStorage).forEach(k=>{const m=/^s1-meet-(\d{4}-\d\d-\d\d)-/.exec(k);if(m&&m[1]<old)localStorage.removeItem(k)})}catch{}
+ if(!pref.seen){pref.seen=Object.fromEntries(noticeList().map(t=>[t,'']));save('s1-meet-pref',pref)}
  openShift(...current());getWx();readRoster();
 })();
 }
