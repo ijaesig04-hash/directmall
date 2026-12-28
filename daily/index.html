@@ -11,7 +11,8 @@
 const j=/^#j=([0-9a-f]{32})$/.exec(location.hash);if(j&&!/KAKAOTALK/i.test(navigator.userAgent)){try{localStorage.setItem('s1-daily-j',j[1]);localStorage.setItem('s1-daily-jnew','1')}catch{}window.skipInst=true;history.replaceState(null,'',location.pathname)}
 /* 다른 폰도 켜기(#s=): 이미 켜진 폰이 보낸 설정 한 벌. 올리기 열쇠 + 카카오 키 (예전 링크에 더 붙어 있던 값은 쓰지 않는다). 카톡 안이면 브라우저로 넘길 때까지 그대로 둔다 */
 const s=/^#s=([0-9a-f]{32})([0-9a-f]{32})(?:[0-9a-f]{64})?$/.exec(location.hash);if(s&&!/KAKAOTALK/i.test(navigator.userAgent)){try{localStorage.setItem('s1-daily-k',s[1]);if(!/^0+$/.test(s[2])){localStorage.setItem('s1-daily-j',s[2]);localStorage.setItem('s1-daily-jnew','1')}}catch{}window.skipInst=true;history.replaceState(null,'',location.pathname)}}</script>
-<iframe id="app" src="/report/daily.html" title="북서울 일일보고 작성" allow="web-share; clipboard-write"></iframe>
+<!-- 주소 끝의 ?t=1은 지우지 말 것: 북서울 Report를 오래전에 열어 둔 폰에는 이 화면을 모르는 옛 sw.js가 남아 있어 리포트 첫 화면으로 돌려보낸다. ?t=가 붙은 주소는 옛 것도 그대로 통과시킨다 -->
+<iframe id="app" src="/report/daily.html?t=1" title="북서울 일일보고 작성" allow="web-share; clipboard-write"></iframe>
 <main id="inst" hidden><img src="icon-512.png" alt="" width="112" height="112"><h1>북서울 일일보고 작성</h1><p id="instT">버튼 한 번이면 설치됩니다. 다음부터는 홈 화면에서 바로 여세요.</p>
 <ol id="steps" hidden></ol><button id="instB">앱 설치</button><button id="instX">설치하지 않고 보기</button></main>
 <script src="app.js?v=6"></script></body></html>

@@ -2,6 +2,9 @@
 (() => {
   'use strict';
   const $ = i => document.getElementById(i), ua = navigator.userAgent, ios = /iPhone|iPad|iPod/i.test(ua), K = 's1-app:' + location.pathname;
+  /* 그래도 다른 화면(북서울 Report 등)이 들어와 있으면 보고 화면으로 되돌린다 */
+  let tries = 0; const f = $('app'), check = () => { let p = ''; try { p = f.contentWindow.location.pathname; } catch {} if (p && !/\/daily-view(\.html)?$/.test(p) && tries++ < 2) f.contentWindow.location.replace('/report/daily-view.html?t=' + Date.now()); };
+  f.addEventListener('load', check);
   const mark = v => { try { v ? localStorage.setItem(K, '1') : localStorage.removeItem(K); } catch {} };
   if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) { mark(true); navigator.storage?.persist?.(); return; }
   let had = '', ask = null; try { had = localStorage.getItem(K); } catch {}
