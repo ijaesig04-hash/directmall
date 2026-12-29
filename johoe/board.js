@@ -1,7 +1,7 @@
 /* 카톡방에 올라가는 조·석회 보고 이미지. 사용자가 고른 최종안(2026-12-25): 일일 업무보고와 같은 밝고 심플한 카드 양식에 무사고 일수, 오늘의 위험예지, 다음 근무, NEW 공지만 더한다.
    풍경 그림과 큰 글자는 쓰지 않는다(사용자 지시). 빨강은 이상과 NEW에만.
    d = {title, branch, date:'12월 24일', dow:'목요일', area, wx, temp, safe:[[이름,일수]], state:'ok'|'bad'|'wait', shift:'야간', head:'야간 서비스 4대',
-        cars:[{no,name,tag,done}], checks:[{t,ok:true|false|null,memo}], risk:{t,why,ex:[{tag:'사고 사례',t}]}, info:[[이름,값]], news:[], notices:[]} */
+        cars:[{no,name,tag,done}], checks:[{t,ok:true|false|null,memo}], risk:{t,why,tag:'안전사고 예방',ex:[{tag:'사고 사례',t}]}, info:[[이름,값]], news:[], notices:[]} */
 const MeetBoard=(()=>{
 'use strict';
 const W=1080,M=36,X=M+44,XR=W-M-44,F="Pret,system-ui,'Noto Sans KR',sans-serif",INK='#0f1827',SUB='#56617a',MUTE='#8791a6',OK='#1a7348',WARN='#a04f12',RED='#d92d20',BLUE='#0033a0',LINE='#dbe2ef',CARD='#fbfcff',BG='#ebeff8';
@@ -52,9 +52,9 @@ function paint(g,d,H){
    const nw=put(c.name||'미정',x+126,yy+52,38,700,c.name?INK:MUTE);if(c.tag){const w=wide(c.tag,24,700)+24,tx=x+138+nw;box(tx,yy+20,w,38,19,'#faf0e6');line(tx,yy+20,w,38,19,'#ecd3ba');put(c.tag,tx+w/2,yy+47,24,700,WARN,'center')}
    if(c.done)badge(xr-20,yy+39,19,'#34b978','#147a47','#fff');else{g.strokeStyle='#c3ccdd';g.lineWidth=4;g.beginPath();g.arc(xr-20,yy+39,17,0,7);g.stroke()}});y+=h+24}
 
- /* 오늘의 위험예지: 주간·야간 문구가 따로 있고 매일 바뀐다 */
+ /* 오늘의 위험예지: 주차별 예방 문구(사용자 지시 2026-12-30) */
  if(d.risk.t){const L=wrap(d.risk.t,38,700,XR-X),cw=c=>wide(c.tag,24,700)+32,kx=Math.max(0,...d.risk.ex.map(cw))+16,E=d.risk.ex.flatMap(c=>wrap(c.t,32,500,XR-X-kx).map((t,i)=>[i?'':c.tag,t])),h=106+L.length*50+(E.length?14+E.length*52:0),q=g.createLinearGradient(M,y,W-M,y+h);q.addColorStop(0,'#fff');q.addColorStop(.5,'#eef3fe');q.addColorStop(1,'#cfdcf8');card(y,h,q);
-  head(`오늘의 ${d.shift} 위험예지`,y+60);if(d.risk.why)put(d.risk.why,XR,y+60,28,500,SUB,'right');L.forEach((t,i)=>put(t,X,y+116+i*50,38,700,INK));
+  head(`오늘의 ${d.shift} 위험예지`,y+60);if(d.risk.tag){const w=wide(d.risk.tag,26,700)+36;box(XR-w,y+28,w,46,23,'#faf0e6');line(XR-w,y+28,w,46,23,'#ecd3ba');put(d.risk.tag,XR-w/2,y+60,26,700,WARN,'center')}else if(d.risk.why)put(d.risk.why,XR,y+60,28,500,SUB,'right');L.forEach((t,i)=>put(t,X,y+116+i*50,38,700,INK));
   E.forEach(([k,t],i)=>{const e=y+126+L.length*50+i*52;if(k){box(X,e-31,kx-16,42,21,'#faf0e6');line(X,e-31,kx-16,42,21,'#ecd3ba');put(k,X+(kx-16)/2,e-1,24,700,WARN,'center')}put(t,X+kx,e,32,500,INK)});
   y+=h+24}
 

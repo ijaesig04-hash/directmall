@@ -400,6 +400,8 @@ const plan=[
 ['차량사고 예방',['졸음이 느껴지면 안전한 곳에 즉시 정차','30분마다 환기, 실내 21~23℃, 수면 6시간 이상','빙판길은 우회, 불가피하면 저단·저속 운행','빙판길 제동거리 약 7배, 안전거리 충분히','출발 전 1분, 타이어·와이퍼·워셔액 점검','출발 전 1분, 차량과 내 몸 상태부터 점검']],
 ['안전사고 예방',['위험한 작업은 요청해도 하지 않고 정중히 안내','지붕·담장·천장 작업은 요청해도 하지 않기','날카로운 부품·공구는 베임방지장갑부터 착용','발밑 확인, 손은 주머니에서 빼고 이동','전동공구는 양손으로, 진행방향에 손 두지 않기','작업 전 1분, 장소·보호구·손 위치 확인']],
 ['리스크 예방',['근무시간엔 업무에 집중, 특이사항은 즉시 보고','경미한 사고도 즉시 보고, 임의 조치 금지','불법도박 유도 문자·사이트 접속 금지','고객 현금·물품은 임의로 취급하지 않기','영상기기 비밀번호는 고객이 직접 설정·관리','기준대로 처리, 부득이하면 즉시 보고']]];
-function planOn(date){const n=Math.round((Date.parse(date)-Date.parse(PLAN1))/864e5);if(n<16)return[];const w=plan[Math.floor(n/7)%4];return[{tag:w[0],t:w[1][Math.min(5,n%7)]}]}
-const casesOn=date=>[...planOn(date),...cases.filter(c=>c.on===date).map(c=>({tag:c.kind+' 사례',t:c.t}))];
-return{base,wx,cases,plan,pick,casesOn}})();
+/* 그날의 주차와 요일 칸(0부터). 시작 전이면 null */
+function planAt(date){const n=Math.round((Date.parse(date)-Date.parse(PLAN1))/864e5);return n<16?null:{week:Math.floor(n/7)%4,day:Math.min(5,n%7)}}
+function planOn(date){const p=planAt(date);return p&&{tag:plan[p.week][0],t:plan[p.week][1][p.day]}}
+const casesOn=date=>cases.filter(c=>c.on===date).map(c=>({tag:c.kind+' 사례',t:c.t}));
+return{base,wx,cases,plan,planAt,planOn,pick,casesOn}})();
