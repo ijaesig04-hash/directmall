@@ -45,7 +45,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;background:var(--so
 summary{cursor:pointer;font-weight:750;color:var(--navy);min-height:32px;display:flex;align-items:center}summary::after{content:'열기';margin-left:auto;font-size:13px;color:var(--muted)}details[open]>summary::after{content:'닫기'}
 .bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
 #left{font-size:13px;text-align:center;margin:0 0 6px;color:var(--selt);font-weight:650}
-.act{display:flex;gap:7px}.act button{flex:1;min-height:50px}.act .go{flex:1.8}.act button:disabled{background:#e4e9f3;border-color:#e4e9f3;color:#7b869c;cursor:default}
+.act{display:flex;gap:7px}.act button{flex:1;min-height:50px}.act button:disabled{background:#e4e9f3;border-color:#e4e9f3;color:#7b869c;cursor:default}
 #instGo{margin-left:auto;flex:none;font-size:14px;padding:6px 11px;color:var(--navy)}
 #inst{position:fixed;inset:0;z-index:9;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:28px 24px;text-align:center;background:radial-gradient(90% 60% at 100% 0,#d3e0f8 0,#ebeff8 100%)}
 #inst img{border-radius:26px;box-shadow:0 10px 28px #0033a02e;margin-bottom:10px}#inst h2{border:0;padding:0;font-size:23px;color:var(--ink)}#inst p{margin:0 0 14px;text-wrap:balance;max-width:320px;font-size:16px;color:var(--muted)}
@@ -77,9 +77,9 @@ summary{cursor:pointer;font-weight:750;color:var(--navy);min-height:32px;display
   <label class="f"><span id="rlL"></span><select id="relay"></select></label>
   <label class="f">특이사항<input id="note" autocomplete="off" placeholder="없으면 비워 두세요"></label></section>
  <section><details id="ckD"><summary>건강 · 음주 · 장비에 이상이 있을 때</summary><div id="cks"></div></details></section>
- <section><div class="sh"><h2>카톡에 올라갈 보고</h2></div><img id="board" alt="카톡에 올라갈 조·석회 보고 이미지"></section>
- <section id="cardS" hidden><div class="sh"><h2>함께 올라갈 예방 카드</h2></div><img id="card" alt="오늘의 예방 카드 이미지">
-  <label class="file go" id="cardAdd" hidden>사진 카드 24장 넣기<input id="cardF" type="file" accept="image/*"></label><p class="hint" id="cardH" aria-live="polite"></p><button id="cardX" type="button" class="wide" hidden>사진 카드 빼기</button></section>
+ <section><div class="sh"><h2>카톡에 올라갈 보고</h2></div><img id="board" alt="카톡에 올라갈 조·석회 보고 이미지"><button id="copy" type="button" class="wide">보고 이미지 복사</button></section>
+ <section id="cardS" hidden><div class="sh"><h2>따로 올릴 예방 카드</h2></div><img id="card" alt="오늘의 예방 카드 이미지">
+<p class="hint" id="cardH" aria-live="polite"></p><button id="copy2" type="button" class="wide">예방 카드 이미지 복사</button></section>
  <section><details id="setD"><summary>주관자 · 공지 · 신입사원</summary>
   <p class="f" id="ldT" style="margin-bottom:4px">주관자</p><div class="chips" id="lds"></div>
   <label class="f">주관자 직접 입력<input id="ldX" autocomplete="off" placeholder="명단에 없을 때만"></label>
@@ -121,20 +121,20 @@ summary{cursor:pointer;font-weight:750;color:var(--navy);min-height:32px;display
   <p class="hint" id="siMsg" aria-live="polite"></p>
   <button id="siR" type="button" class="wide" hidden>처음 값으로 되돌리기</button></details></section>
 </dialog>
-<div class="bar"><div><p id="left" aria-live="polite"></p><div class="act"><button id="copy" type="button">이미지 복사</button><button id="share" type="button" class="go">카톡으로 보내기</button></div></div></div>
+<div class="bar"><div><p id="left" aria-live="polite"></p><div class="act"><button id="share" type="button" class="go">보고 보내기</button><button id="share2" type="button" hidden>예방 카드 보내기</button></div></div></div>
 <div id="inst" role="dialog" aria-modal="true" aria-labelledby="instH" hidden><img src="icon-512.png" alt="" width="112" height="112"><h2 id="instH">조·석회 보고</h2><p id="instT"></p>
 <ol id="steps" hidden></ol><button id="instB" type="button" class="go">앱 설치</button><button id="instX" type="button">설치하지 않고 보기</button></div>
 <script src="install.js?v=1"></script>
 <script src="logo.js"></script>
-<script src="site.js?v=20261230c"></script>
-<script src="setup.js?v=20261230c"></script>
-<script src="risk.js?v=20261230c"></script>
-<script src="board.js?v=20261230c"></script>
-<script src="cards.js?v=20261230c"></script>
+<script src="site.js?v=20261230d"></script>
+<script src="setup.js?v=20261230d"></script>
+<script src="risk.js?v=20261230d"></script>
+<script src="board.js?v=20261230d"></script>
+<script src="cards.js?v=20261230d"></script>
 <script>
 /* 조·석회 보고. 북서울 Report와 별개인 화면이다(사용자 지시: Report에 메뉴·화면을 넣지 않는다).
    근무표만 Report 화면(DUTY)에서 읽어 온다. 못 읽으면 마지막으로 읽은 것, 그것도 없으면 duty.json. 지사별 설정은 config.json.
-   카톡에는 board.js가 그린 보고와 cards.js가 그린 그날의 예방 카드, 총 2장을 보낸다(사용자 지시: 에스원 느낌으로, 매일 2장). 글은 예비용.
+   카톡에는 board.js가 그린 보고와 cards.js가 그린 그날의 예방 카드를 버튼을 나눠 한 장씩 따로 보낸다(사용자 지시 2026-12-30: 한꺼번에 보내지 말 것). 글은 예비용.
    확인 결과(완료·이상 없음)는 사람이 눌러야만 들어간다. 자동으로 '양호'를 채우지 않는다.
    릴레이콜 주관자: 조회에는 전날 야간 최선임, 석회에는 당일 야간 최선임(사용자 지시). */
 {
@@ -143,10 +143,10 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const CK=[['health','근무자 건강상태'],['alco','음주측정 상태'],['ear','이어셋 업무폰 페어링'],['box','블랙박스 작동 상태'],['mount','휴대폰 거치대'],['carchk','차량일일점검 체크'],['qr','열쇠QR 실시'],['ready','근무자 준비상태 체크']];
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 /* 설치한 앱은 며칠씩 켜져 있으므로, 고칠 때마다 이 값과 config.json의 ver를 같이 올리면 다시 볼 때 새 화면으로 바뀐다 */
-const VER='20261230c';
+const VER='20261230d';
 /* PC 카톡은 공유 창으로 받을 수 없어, PC에서는 이미지를 복사해 대화창에 붙여넣는다 */
 const PC=!/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)&&!(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
-let step='',busy=false,C,M={},pref=load('s1-meet-pref',{}),st,date,shift,manual=false,msg=0,W=null;
+let busy=false,C,M={},pref=load('s1-meet-pref',{}),st,date,shift,manual=false,msg=0,W=null;
 
 /* 한국 시각 */
 const kst=(t=Date.now())=>new Date(t+9*36e5).toISOString();
@@ -294,9 +294,10 @@ function showBoard(){clearTimeout(bT);bT=setTimeout(async()=>{await ready;const 
 async function cardOf(){const p=RISK.planAt(date);if(!p)return null;const im=await MeetCard.get(p),c=MeetCard.draw(p,{date:`${+date.slice(5,7)}월 ${+date.slice(8)}일`,dow:dow(date)+'요일',branch:C.branch+'지사 서비스파트',tag:RISK.planOn(date).tag},im);c.photo=!!im;return c}
 let cKey='';
 async function showCard(){const k=date+C.branch;if(k===cKey)return;cKey=k;const c=await cardOf();if(k!==cKey)return;$('cardS').hidden=!c;if(!c)return;$('card').src=c.toDataURL();
- $('cardAdd').hidden=c.photo;$('cardX').hidden=!c.photo;if(!c.photo&&!$('cardH').textContent)$('cardH').textContent='받아 둔 24장 모음 사진 한 장만 고르면 현장 사진이 든 카드로 바뀝니다. 이 기기 안에만 저장됩니다.'}
-$('cardF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('cardH').textContent='넣는 중입니다';try{await MeetCard.load(f);$('cardH').textContent='사진 카드 24장을 넣었습니다. 날짜에 맞는 카드가 저절로 나옵니다.'}catch(x){$('cardH').textContent=x.message==='card'?'24장 모음 사진이 아닙니다. 받은 사진을 다시 골라 주세요.':'사진을 넣지 못했습니다. 다시 골라 주세요.'}cKey='';showCard()};
-$('cardX').onclick=async()=>{await MeetCard.clear();$('cardH').textContent='';cKey='';showCard()};
+ $('cardH').textContent=c.photo?'':MeetCard.hasKey()?'사진 카드를 받는 중입니다.':'현장 사진 카드는 받은 시작 링크를 이 기기에서 한 번 누르면 나옵니다.'}
+/* 사진 카드 받기: 열쇠가 있는 기기에서만 풀린다 */
+async function getCards(){if(await MeetCard.open()){cKey='';showCard()}else if(MeetCard.hasKey()&&!await MeetCard.get({week:0,day:0}))$('cardH').textContent='사진 카드를 받지 못했습니다. 인터넷 연결을 확인하고 다시 열어 주세요.'}
+addEventListener('hashchange',()=>{if(MeetCard.takeKey())getCards()});
 async function cardFile(){await ready;const c=await cardOf();return c&&new File([await toBlob(c)],`${date}_예방카드.png`,{type:'image/png'})}
 async function boardFile(){await ready;return new File([await toBlob(MeetBoard.draw(boardData()))],`${date}_${shift==='A'?'조회':'석회'}보고.png`,{type:'image/png'})}
 
@@ -338,7 +339,10 @@ function draw(){
  $('out').textContent=texts()[f==='s'?0:msg];
  const m=blocks(),t=todo(),bad=CK.some(([k])=>st.ck[k]&&!st.ck[k].ok);
  $('left').textContent=m.length?m.join(' · '):t?`${st.n}명 교대 완료, ${bad?'나머지 항목':'건강·음주·장비'} 이상 없음을 확인했으면 누르세요`:'확인 완료';$('left').style.color=m.length?'':t?'var(--ink)':'var(--ok)';
- $('copy').disabled=$('share').disabled=!!m.length;const nx=step===key()?'2번째 예방 카드 복사':'';if(!busy)$('share').textContent=PC?nx||(t?'확인하고 이미지 복사':'이미지 복사'):t?'확인하고 카톡 보내기':'카톡으로 보내기';$('copyT').disabled=!!m.length;if(!busy)$('copy').textContent=nx?'예방 카드 복사':'이미지 복사';$('copy').hidden=PC;showBoard();
+ const W2=PC?' 복사':' 보내기';$('copy').disabled=$('share').disabled=$('copyT').disabled=!!m.length;$('copy').hidden=$('copy2').hidden=PC;$('share2').hidden=!RISK.planAt(date);
+ if(!busy){$('share').textContent='보고'+W2;$('share2').textContent='예방 카드'+W2;$('copy').textContent='보고 이미지 복사';$('copy2').textContent='예방 카드 이미지 복사'}
+ /* 보고를 보낸 뒤에는 예방 카드 버튼을 진하게 해서 다음 차례를 알려 준다 */
+ const next=!!st.sent&&!t&&!$('share2').hidden;$('share').className=next?'':'go';$('share2').className=next?'go':'';showBoard();
 }
 
 /* 조작 */
@@ -371,11 +375,13 @@ $('reset').onclick=()=>{for(const k of['notices','newbies'])delete pref[k];save(
 const flash=(b,t,ms=1600)=>{busy=true;b.textContent=t;setTimeout(()=>{busy=false;$('copyT').textContent='글 복사';draw()},ms)};
 $('copyT').onclick=async()=>{confirmAll();const t=$('out').textContent;try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();if(!ok)return flash($('copyT'),'복사 실패')}flash($('copyT'),'복사됨')};
 function saveImg(f,b){const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);flash(b,'이미지를 저장했습니다',2600)}
-/* 이미지 복사: PC 카톡에서는 붙여넣기만 하면 된다. 한 번에 한 장만 복사되므로 보고를 복사한 뒤에는 같은 버튼이 예방 카드 복사로 바뀐다. 복사가 안 되는 브라우저에서는 저장한다 */
-async function copyImg(b){const two=step===key(),make=two?cardFile:boardFile;if(!two)confirmAll();busy=true;b.textContent='이미지 만드는 중';step=!two&&RISK.planAt(date)?key():'';
- try{await navigator.clipboard.write([new ClipboardItem({'image/png':make()})]);flash(b,PC?'복사됨, 카톡 대화창에 Ctrl+V':'복사됨',PC?2500:1600)}catch{saveImg(await make(),b)}}
-$('copy').onclick=e=>copyImg(e.currentTarget);
-$('share').onclick=async e=>{const b=e.currentTarget;if(PC||!navigator.canShare)return copyImg(b);confirmAll();const f=[await boardFile(),await cardFile()].filter(Boolean);if(!navigator.canShare({files:f}))return copyImg(b);try{await navigator.share({files:f})}catch(x){if(x.name!=='AbortError'){saveImg(f[0],b);if(f[1])setTimeout(saveImg,800,f[1],b)}}};
+/* 이미지 복사: PC 카톡에서는 붙여넣기만 하면 된다. 복사가 안 되는 브라우저에서는 저장한다 */
+async function copyImg(b,make){busy=true;b.textContent='이미지 만드는 중';try{await navigator.clipboard.write([new ClipboardItem({'image/png':make()})]);flash(b,PC?'복사됨, Ctrl+V':'복사됨',PC?2500:1600)}catch{saveImg(await make(),b)}}
+async function sendImg(b,make){if(PC||!navigator.canShare)return copyImg(b,make);const f=await make();if(!navigator.canShare({files:[f]}))return copyImg(b,make);try{await navigator.share({files:[f]});return true}catch(x){if(x.name!=='AbortError')saveImg(f,b);else return false}}
+const sentOk=()=>{st.sent=1;keep()};
+$('copy').onclick=async e=>{confirmAll();await copyImg(e.currentTarget,boardFile);sentOk()};$('copy2').onclick=e=>copyImg(e.currentTarget,cardFile);
+$('share').onclick=async e=>{confirmAll();if(await sendImg(e.currentTarget,boardFile)!==false)sentOk()};
+$('share2').onclick=e=>sendImg(e.currentTarget,cardFile);
 document.addEventListener('visibilitychange',()=>{if(document.hidden||!C)return;const c=current();if(!manual&&(c[0]!==date||c[1]!==shift))openShift(...c);if(!W?.at||Date.now()-W.at>6e5){getWx();readRoster();newVer()}});
 
 async function newVer(){try{const c=await(await fetch('config.json?t='+Date.now(),{cache:'no-store'})).json();if(!c.ver||c.ver===VER||sessionStorage.getItem('s1-johoe-re')===c.ver)return;sessionStorage.setItem('s1-johoe-re',c.ver);location.reload()}catch{}}
@@ -421,7 +427,7 @@ async function readRoster(){
  if(!pref.seen){pref.seen=Object.fromEntries(noticeList().map(t=>[t,'']));save('s1-meet-pref',pref)}
  MeetSetup.init({report:()=>reportM,today:()=>kst().slice(0,10),changed:rosterChanged,conf:()=>C});
  MeetSite.init({conf:()=>C,own:()=>MeetSetup.own().src==='own',rows:()=>{const o=MeetSetup.own().m,m=C.other||MeetSetup.own().src==='own'?o:M,k=Object.keys(m).sort().pop();return k?m[k]:[]},changed:siteChanged});
- openShift(...current());getWx();readRoster();
+ MeetCard.takeKey();openShift(...current());getWx();readRoster();getCards();
 })();
 }
 </script></body></html>

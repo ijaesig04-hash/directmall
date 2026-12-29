@@ -1,6 +1,6 @@
 /* 조·석회 보고와 함께 보내는 두 번째 이미지: 그날 주차와 요일의 예방 카드(사용자 지시 2026-12-30: 캘린더 사진을 약간 다듬어 매일 총 2장).
    사용자가 준 캘린더 24장의 구성을 보고 이미지와 같은 양식으로 다시 그린다. 원본 사진은 저장소와 서버에 올리지 않는다(사용자: 외부 공개 안 됨).
-   현장 사진이 든 카드는 사용자가 24장 모음 사진(6칸 x 4줄, 한 줄이 한 주차)을 기기에 한 번 넣으면 그 기기 안(IndexedDB s1-johoe)에만 보관하고, 그때부터 아래 글 카드 대신 쓴다.
+   현장 사진이 든 카드는 24장 모음 사진(6칸 x 4줄, 한 줄이 한 주차)을 잠근 파일 cards.dat(AES-GCM, iv 12바이트+암호문)로만 둔다. 시작 링크(#k=열쇠)를 한 번 누른 기기에서만 풀려 그 기기(IndexedDB s1-johoe)에 보관되고, 그 밖의 기기에는 아래 글 카드가 나온다. 열쇠와 시작 링크는 저장소에 넣지 않는다. 카드를 바꾸면 PACK을 올린다.
    공개 주소라 사내 통계, 당사 사례, 현장 사진, 상담 전화번호, 사내 창구 이름은 뺐다. 순서는 risk.js의 plan과 같다(4주 x 월~금, 토·일).
    카드 = {h:[검은 제목, 파란 제목], must:필수 표시, b:[[종류, 내용…]], e:[결론 줄]}
    종류: num 번호 줄, x 금지 줄, warn 조심할 것, box 확인 줄, qa [상황, 대응], grid [큰 글자, 설명], law [기준, 처분, 설명], stat [큰 글자, 설명…], txt 가운데 글, sub 작은 제목 */
@@ -90,5 +90,12 @@ const get=async p=>{try{const b=await db(s=>s.get(p.week*6+p.day));return b?awai
 async function load(file){const m=await createImageBitmap(file),w=m.width/6,h=m.height/4;if(m.width<1800||Math.abs(m.width/m.height-3912/4544)>.006)throw Error('card');
  const B=[];for(let i=0;i<24;i++){const c=document.createElement('canvas');c.width=Math.round(w);c.height=Math.round(h);c.getContext('2d').drawImage(m,(i%6)*w,Math.floor(i/6)*h,w,h,0,0,c.width,c.height);B.push(await new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(Error('image')),'image/jpeg',.95)))}
  await db(s=>{B.forEach((b,i)=>s.put(b,i))});try{await navigator.storage?.persist?.()}catch{}}
-const clear=()=>db(s=>{s.clear()});
-return{draw,K,get,load,clear}})();
+const PACK='1',LK='s1-johoe-key',LP='s1-johoe-pack',ls=k=>{try{return localStorage.getItem(k)||''}catch{return''}};
+const hasKey=()=>!!ls(LK);
+/* 시작 링크의 열쇠를 이 기기에 저장하고 주소에서 지운다. 카톡 안에서는 기본 브라우저로 넘어가야 하므로 지우지 않는다 */
+function takeKey(){const m=/[#&]k=([\w-]{43})(?:&|$)/.exec(location.hash);if(!m)return false;try{localStorage.setItem(LK,m[1]);localStorage.removeItem(LP)}catch{}if(!/KAKAOTALK/i.test(navigator.userAgent))history.replaceState(null,'',location.pathname+location.search);return true}
+/* 새로 받아 풀었으면 true */
+async function open(){const k=ls(LK);if(!k||ls(LP)===PACK&&await get({week:0,day:0}))return false;
+ try{const r=await fetch('cards.dat?v='+PACK);if(!r.ok)return false;const b=new Uint8Array(await r.arrayBuffer()),raw=Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+  await load(new Blob([await crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(0,12)},key,b.subarray(12))],{type:'image/jpeg'}));try{localStorage.setItem(LP,PACK)}catch{}return true}catch{return false}}
+return{draw,K,get,open,takeKey,hasKey}})();
