@@ -86,16 +86,22 @@ function photo(p,d,img){const c=document.createElement('canvas'),g=c.getContext(
  frame(g,p,d,H,K[p.week][p.day].must,box,line,put);g.imageSmoothingQuality='high';g.beginPath();g.roundRect(M+2,38,W-2*M-4,H-76,28);g.clip();g.drawImage(img,(W-w)/2,192,w,h);return c}
 /* 기기 안 보관 */
 const db=f=>new Promise((ok,no)=>{const r=indexedDB.open('s1-johoe',1);r.onupgradeneeded=()=>r.result.createObjectStore('cards');r.onerror=()=>no(r.error);r.onsuccess=()=>{const t=r.result.transaction('cards','readwrite'),q=f(t.objectStore('cards'));t.oncomplete=()=>{r.result.close();ok(q&&q.result)};t.onerror=t.onabort=()=>{r.result.close();no(t.error)}}});
-const get=async p=>{try{const b=await db(s=>s.get(p.week*6+p.day));return b?await createImageBitmap(b):null}catch{return null}};
+/* 현장 사진이 있는 카드(주차*6+요일). 이 카드는 사진 없이 내보내지 않는다(사용자 지시 2026-12-31) */
+const PH=[6,8,13,14,15,16],hasPhoto=p=>PH.includes(p.week*6+p.day);
+let MEM=null,job=null;
+const pic=async b=>{try{return await createImageBitmap(b)}catch{const i=new Image();i.src=URL.createObjectURL(b);await i.decode();return i}};
+const stored=async i=>{if(MEM)return MEM[i];try{return await db(s=>s.get(i))}catch{return null}};
+/* 열쇠가 있는 기기에서는 최신 묶음을 다 받을 때까지 기다렸다가 준다. 받지 못하면 먼저 받아 둔 것을 쓴다 */
+async function get(p){if(!hasKey())return null;await open();const b=await stored(p.week*6+p.day);try{return b?await pic(b):null}catch{return null}}
 /* 푼 묶음을 한 장씩 나눠 넣는다 */
 async function load(b){const v=new DataView(b);let at=96;const B=[];for(let i=0;i<24;i++){const n=v.getUint32(i*4,true);B.push(new Blob([b.slice(at,at+n)],{type:'image/webp'}));at+=n}if(at!==b.byteLength)throw Error('card');
- await db(s=>{B.forEach((x,i)=>s.put(x,i))});try{await navigator.storage?.persist?.()}catch{}}
+ MEM=B;try{await db(s=>{B.forEach((x,i)=>s.put(x,i))});try{localStorage.setItem(LP,PACK)}catch{}}catch{}try{await navigator.storage?.persist?.()}catch{}}
 const PACK='2',LK='s1-johoe-key',LP='s1-johoe-pack',ls=k=>{try{return localStorage.getItem(k)||''}catch{return''}};
 const hasKey=()=>!!ls(LK);
 /* 시작 링크의 열쇠를 이 기기에 저장하고 주소에서 지운다. 카톡 안에서는 기본 브라우저로 넘어가야 하므로 지우지 않는다 */
-function takeKey(){const m=/[#&]k=([\w-]{43})(?:&|$)/.exec(location.hash);if(!m)return false;try{localStorage.setItem(LK,m[1]);localStorage.removeItem(LP)}catch{}if(!/KAKAOTALK/i.test(navigator.userAgent))history.replaceState(null,'',location.pathname+location.search);return true}
-/* 새로 받아 풀었으면 true */
-async function open(){const k=ls(LK);if(!k||ls(LP)===PACK&&await get({week:0,day:0}))return false;
+function takeKey(){const m=/[#&]k=([\w-]{43})(?:&|$)/.exec(location.hash);if(!m)return false;try{localStorage.setItem(LK,m[1]);localStorage.removeItem(LP)}catch{}MEM=null;if(!/KAKAOTALK/i.test(navigator.userAgent))history.replaceState(null,'',location.pathname+location.search);return true}
+/* 새로 받아 풀었으면 true. 기기에 저장하지 못해도 켜져 있는 동안은 쓴다 */
+const open=()=>job||=(async()=>{const k=ls(LK);if(!k||MEM||ls(LP)===PACK&&await stored(0))return false;
  try{const r=await fetch('cards.dat?v='+PACK);if(!r.ok)return false;const b=new Uint8Array(await r.arrayBuffer()),raw=Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
-  await load(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(0,12)},key,b.subarray(12)));try{localStorage.setItem(LP,PACK)}catch{}return true}catch{return false}}
-return{draw,K,get,open,takeKey,hasKey}})();
+  await load(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(0,12)},key,b.subarray(12)));return true}catch{return false}})().finally(()=>job=null);
+return{draw,K,get,open,takeKey,hasKey,hasPhoto}})();
