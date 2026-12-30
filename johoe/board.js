@@ -7,7 +7,8 @@ const MeetBoard=(()=>{
 const W=1080,M=36,X=M+44,XR=W-M-44,F="Pret,system-ui,'Noto Sans KR',sans-serif",INK='#0f1827',SUB='#56617a',MUTE='#8791a6',OK='#1a7348',WARN='#a04f12',RED='#d92d20',BLUE='#0033a0',LINE='#dbe2ef',CARD='#fbfcff',BG='#ebeff8';
 const fonts=()=>Promise.race([Promise.all([S1LOGO.decode(),...[500,700,800].map(w=>document.fonts.load(`${w} 40px Pret`,'가1'))]),new Promise(r=>setTimeout(r,4000))]).catch(()=>{});
 const kind=t=>({wet:/비|뇌우|소나기/.test(t),snow:/눈/.test(t),fog:/안개/.test(t)});
-function draw(d){const c=document.createElement('canvas');c.width=W;c.height=10;const h=paint(c.getContext('2d'),d,10);c.height=h;paint(c.getContext('2d'),d,h);return c}
+/* z = 그리는 배율. 보낼 때는 1.5배로 또렷하게 */
+function draw(d,z=1){const c=document.createElement('canvas'),g=c.getContext('2d');c.width=W;c.height=10;const h=paint(g,d,10);c.width=W*z;c.height=h*z;g.scale(z,z);paint(g,d,h);return c}
 function paint(g,d,H){
  const font=(z,w)=>{g.font=`${w} ${z}px ${F}`;g.letterSpacing=(w>=700&&z>=40?-z*.03:-z*.01).toFixed(1)+'px'};
  const box=(x,y,w,h,r,f)=>{g.fillStyle=f;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()};

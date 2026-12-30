@@ -1,6 +1,6 @@
 /* 조·석회 보고와 함께 보내는 두 번째 이미지: 그날 주차와 요일의 예방 카드(사용자 지시 2026-12-30: 캘린더 사진을 약간 다듬어 매일 총 2장).
    사용자가 준 캘린더 24장의 구성을 보고 이미지와 같은 양식으로 다시 그린다. 원본 사진은 저장소와 서버에 올리지 않는다(사용자: 외부 공개 안 됨).
-   현장 사진이 든 카드는 24장 모음 사진(6칸 x 4줄, 한 줄이 한 주차)을 잠근 파일 cards.dat(AES-GCM, iv 12바이트+암호문)로만 둔다. 시작 링크(#k=열쇠)를 한 번 누른 기기에서만 풀려 그 기기(IndexedDB s1-johoe)에 보관되고, 그 밖의 기기에는 아래 글 카드가 나온다. 열쇠와 시작 링크는 저장소에 넣지 않는다. 카드를 바꾸면 같은 열쇠로 다시 잠그고 PACK을 올린다.
+   현장 사진이 든 카드는 카드 24장(고해상도로 새로 그린 그림, 길이 24개 x 4바이트 + webp 24장)을 묶어 잠근 파일 cards.dat(AES-GCM, iv 12바이트+암호문)로만 둔다. 시작 링크(#k=열쇠)를 한 번 누른 기기에서만 풀려 그 기기(IndexedDB s1-johoe)에 보관되고, 그 밖의 기기에는 아래 글 카드가 나온다. 열쇠와 시작 링크는 저장소에 넣지 않는다. 카드를 바꾸면 같은 열쇠로 다시 잠그고 PACK을 올린다.
    공개 주소라 사내 통계, 당사 사례, 현장 사진, 상담 전화번호, 사내 창구 이름은 뺐다. 순서는 risk.js의 plan과 같다(4주 x 월~금, 토·일).
    카드 = {h:[검은 제목, 파란 제목], must:필수 표시, b:[[종류, 내용…]], e:[결론 줄]}
    종류: num 번호 줄, x 금지 줄, warn 조심할 것, box 확인 줄, qa [상황, 대응], grid [큰 글자, 설명], law [기준, 처분, 설명], stat [큰 글자, 설명…], txt 가운데 글, sub 작은 제목 */
@@ -35,11 +35,12 @@ const K=[[
 {h:['영상기기 비밀번호는','고객이 직접 설정·관리합니다'],must:1,b:[['stat','80건 유출','병·의원 CCTV 영상 (2026년 10월 국정감사 보도)'],['x','비밀번호 조회·확인·대리 설정','비밀번호를 적어 두거나 전달'],['num','방문 시에는 초기화까지만 지원']],e:['비밀번호는 고객이 직접','설정·관리하도록 안내합니다']},
 {h:['근무 중 기본수칙','자가점검'],b:[['box','업무에 집중하고 기본수칙을 지켰나요?','사건·사고는 인지 즉시 보고했나요?','고객 물품과 개인정보를 기준대로 다뤘나요?']],e:['기준대로 처리하고, 부득이하면','즉시 보고하고 지시에 따릅니다']}
 ]];
-const W=1080,M=36,X=80,XR=1000,CW=XR-X,F="Pret,system-ui,'Noto Sans KR',sans-serif",INK='#0f1827',SUB='#56617a',BLUE='#0033a0',LINE='#dbe2ef',CARD='#fbfcff',BG='#ebeff8';
+/* 카톡에서 줄어도 글자가 또렷하도록 1.5배로 그린다 */
+const Z=1.5,W=1080,M=36,X=80,XR=1000,CW=XR-X,F="Pret,system-ui,'Noto Sans KR',sans-serif",INK='#0f1827',SUB='#56617a',BLUE='#0033a0',LINE='#dbe2ef',CARD='#fbfcff',BG='#ebeff8';
 /* p = {week, day}(RISK.planAt), d = {date:'12월 30일', dow:'수요일', branch, tag} */
 function draw(p,d,img){if(img)return photo(p,d,img);
  const k=K[p.week][p.day],c=document.createElement('canvas'),g=c.getContext('2d');c.width=W;c.height=10;const h=paint(g,k,p,d,10,0),n=flex(k);
- const grow=Math.max(0,Math.min(44,(1400-h)/n)),H=paint(g,k,p,d,10,grow);c.height=H;paint(g,k,p,d,H,grow);return c}
+ const grow=Math.max(0,Math.min(44,(1400-h)/n)),H=paint(g,k,p,d,10,grow);c.width=W*Z;c.height=H*Z;g.scale(Z,Z);paint(g,k,p,d,H,grow);return c}
 /* 바탕과 머리줄 */
 function frame(g,p,d,H,must,box,line,put){
  g.textBaseline='alphabetic';g.fillStyle=BG;g.fillRect(0,0,W,H);
@@ -80,22 +81,21 @@ function paint(g,k,p,d,H,grow){
   if(t!=='sub'&&t!=='txt')y+=10}
  y+=8;const eh=64+k.e.length*54;box(X,y,CW,eh,30,grad(y,eh,BLUE,'#1a4fc0'));k.e.forEach((s,i)=>put(s,W/2,y+72+i*54,41,700,'#fff','center',CW-60));
  return y+eh+44+36}
-/* 기기에 넣어 둔 사진 카드에 같은 머리줄을 붙인다. 사진 카드 양옆 여백이 머리줄과 맞도록 조금 넓게 놓는다 */
-function photo(p,d,img){const c=document.createElement('canvas'),g=c.getContext('2d'),w=974,h=Math.round(w*img.height/img.width),{box,line,put}=tools(g);c.width=W;c.height=206+h+60;
- frame(g,p,d,c.height,K[p.week][p.day].must,box,line,put);g.imageSmoothingQuality='high';g.drawImage(img,(W-w)/2,206,w,h);return c}
+/* 기기에 넣어 둔 사진 카드에 같은 머리줄을 붙인다 */
+function photo(p,d,img){const c=document.createElement('canvas'),g=c.getContext('2d'),w=996,h=Math.round(w*img.height/img.width),H=192+h+40,{box,line,put}=tools(g);c.width=W*Z;c.height=H*Z;g.scale(Z,Z);
+ frame(g,p,d,H,K[p.week][p.day].must,box,line,put);g.imageSmoothingQuality='high';g.beginPath();g.roundRect(M+2,38,W-2*M-4,H-76,28);g.clip();g.drawImage(img,(W-w)/2,192,w,h);return c}
 /* 기기 안 보관 */
 const db=f=>new Promise((ok,no)=>{const r=indexedDB.open('s1-johoe',1);r.onupgradeneeded=()=>r.result.createObjectStore('cards');r.onerror=()=>no(r.error);r.onsuccess=()=>{const t=r.result.transaction('cards','readwrite'),q=f(t.objectStore('cards'));t.oncomplete=()=>{r.result.close();ok(q&&q.result)};t.onerror=t.onabort=()=>{r.result.close();no(t.error)}}});
 const get=async p=>{try{const b=await db(s=>s.get(p.week*6+p.day));return b?await createImageBitmap(b):null}catch{return null}};
-/* 24장 모음 사진을 잘라 넣는다. 크기 비율(3912x4544)이 다르면 다른 사진으로 본다 */
-async function load(file){const m=await createImageBitmap(file),w=m.width/6,h=m.height/4;if(m.width<1800||Math.abs(m.width/m.height-3912/4544)>.006)throw Error('card');
- const B=[];for(let i=0;i<24;i++){const c=document.createElement('canvas');c.width=Math.round(w);c.height=Math.round(h);c.getContext('2d').drawImage(m,(i%6)*w,Math.floor(i/6)*h,w,h,0,0,c.width,c.height);B.push(await new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(Error('image')),'image/jpeg',.95)))}
- await db(s=>{B.forEach((b,i)=>s.put(b,i))});try{await navigator.storage?.persist?.()}catch{}}
-const PACK='1',LK='s1-johoe-key',LP='s1-johoe-pack',ls=k=>{try{return localStorage.getItem(k)||''}catch{return''}};
+/* 푼 묶음을 한 장씩 나눠 넣는다 */
+async function load(b){const v=new DataView(b);let at=96;const B=[];for(let i=0;i<24;i++){const n=v.getUint32(i*4,true);B.push(new Blob([b.slice(at,at+n)],{type:'image/webp'}));at+=n}if(at!==b.byteLength)throw Error('card');
+ await db(s=>{B.forEach((x,i)=>s.put(x,i))});try{await navigator.storage?.persist?.()}catch{}}
+const PACK='2',LK='s1-johoe-key',LP='s1-johoe-pack',ls=k=>{try{return localStorage.getItem(k)||''}catch{return''}};
 const hasKey=()=>!!ls(LK);
 /* 시작 링크의 열쇠를 이 기기에 저장하고 주소에서 지운다. 카톡 안에서는 기본 브라우저로 넘어가야 하므로 지우지 않는다 */
 function takeKey(){const m=/[#&]k=([\w-]{43})(?:&|$)/.exec(location.hash);if(!m)return false;try{localStorage.setItem(LK,m[1]);localStorage.removeItem(LP)}catch{}if(!/KAKAOTALK/i.test(navigator.userAgent))history.replaceState(null,'',location.pathname+location.search);return true}
 /* 새로 받아 풀었으면 true */
 async function open(){const k=ls(LK);if(!k||ls(LP)===PACK&&await get({week:0,day:0}))return false;
  try{const r=await fetch('cards.dat?v='+PACK);if(!r.ok)return false;const b=new Uint8Array(await r.arrayBuffer()),raw=Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
-  await load(new Blob([await crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(0,12)},key,b.subarray(12))],{type:'image/jpeg'}));try{localStorage.setItem(LP,PACK)}catch{}return true}catch{return false}}
+  await load(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(0,12)},key,b.subarray(12)));try{localStorage.setItem(LP,PACK)}catch{}return true}catch{return false}}
 return{draw,K,get,open,takeKey,hasKey}})();
