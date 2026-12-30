@@ -51,7 +51,7 @@ summary{cursor:pointer;font-weight:750;color:var(--navy);min-height:32px;display
 #inst img{border-radius:26px;box-shadow:0 10px 28px #0033a02e;margin-bottom:10px}#inst h2{border:0;padding:0;font-size:23px;color:var(--ink)}#inst p{margin:0 0 14px;text-wrap:balance;max-width:320px;font-size:16px;color:var(--muted)}
 #inst ol{margin:0 0 14px;padding:14px 18px 14px 38px;max-width:360px;text-align:left;font-size:16px;line-height:1.5;background:var(--card);border:1px solid var(--line);border-radius:14px}#inst li{padding:4px 0}
 #inst button{width:100%;max-width:360px}#instB{min-height:58px;font-size:18px}#instX{background:none;border:0;color:var(--muted);font-weight:500;text-decoration:underline}
-#admGo{display:block;margin:4px auto 0;background:none;border:0;color:var(--muted);font-weight:500;text-decoration:underline}
+#ver{text-align:center;margin:0;font-size:12px;color:var(--muted)}#admGo{display:block;margin:4px auto 0;background:none;border:0;color:var(--muted);font-weight:500;text-decoration:underline}
 #adm{width:min(640px,100%);max-width:none;height:100dvh;max-height:none;margin:0 auto;border:0;padding:10px 10px calc(30px + env(safe-area-inset-bottom));background:var(--bg);color:var(--ink)}
 #adm .sh{position:sticky;top:-10px;z-index:1;background:var(--bg);margin:-10px 0 0;padding:10px 4px}#adm h3{font-size:15px;margin:14px 0 6px}#adm section p{margin:8px 0 0}#adm ul.warn{padding-left:26px;margin:0 0 8px}
 .mrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}.mrow b{min-width:52px}.mrow>:last-child{margin-left:auto;width:auto;min-width:132px}
@@ -91,7 +91,7 @@ summary{cursor:pointer;font-weight:750;color:var(--navy);min-height:32px;display
   <div class="row"><button type="button" data-fmt="s">간단 양식</button><button type="button" data-fmt="o">기존 양식</button></div>
   <div class="row" id="oRow"><button type="button" data-msg="0">교대 완료 현황</button><button type="button" data-msg="1">완료 보고</button></div>
   <pre id="out"></pre><button id="copyT" type="button" style="width:100%;margin-top:10px">글 복사</button></details></section>
- <button id="admGo" type="button">관리자 설정</button>
+ <button id="admGo" type="button">관리자 설정</button><p id="ver"></p>
 </main>
 <dialog id="adm" aria-labelledby="admH">
  <div class="sh"><h1 id="admH">관리자 설정</h1><button id="admX" type="button">닫기</button></div>
@@ -126,11 +126,11 @@ summary{cursor:pointer;font-weight:750;color:var(--navy);min-height:32px;display
 <ol id="steps" hidden></ol><button id="instB" type="button" class="go">앱 설치</button><button id="instX" type="button">설치하지 않고 보기</button></div>
 <script src="install.js?v=1"></script>
 <script src="logo.js"></script>
-<script src="site.js?v=20261231b"></script>
-<script src="setup.js?v=20261231b"></script>
-<script src="risk.js?v=20261231b"></script>
-<script src="board.js?v=20261231b"></script>
-<script src="cards.js?v=20261231b"></script>
+<script src="site.js?v=20261231c"></script>
+<script src="setup.js?v=20261231c"></script>
+<script src="risk.js?v=20261231c"></script>
+<script src="board.js?v=20261231c"></script>
+<script src="cards.js?v=20261231c"></script>
 <script>
 /* 조·석회 보고. 북서울 Report와 별개인 화면이다(사용자 지시: Report에 메뉴·화면을 넣지 않는다).
    근무표만 Report 화면(DUTY)에서 읽어 온다. 못 읽으면 마지막으로 읽은 것, 그것도 없으면 duty.json. 지사별 설정은 config.json.
@@ -143,7 +143,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const CK=[['health','근무자 건강상태'],['alco','음주측정 상태'],['ear','이어셋 업무폰 페어링'],['box','블랙박스 작동 상태'],['mount','휴대폰 거치대'],['carchk','차량일일점검 체크'],['qr','열쇠QR 실시'],['ready','근무자 준비상태 체크']];
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 /* 설치한 앱은 며칠씩 켜져 있으므로, 고칠 때마다 이 값과 config.json의 ver를 같이 올리면 다시 볼 때 새 화면으로 바뀐다 */
-const VER='20261231b';
+const VER='20261231c';
 /* PC 카톡은 공유 창으로 받을 수 없어, PC에서는 이미지를 복사해 대화창에 붙여넣는다 */
 const PC=!/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)&&!(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
 let busy=false,C,M={},pref=load('s1-meet-pref',{}),st,date,shift,manual=false,msg=0,W=null;
@@ -383,14 +383,30 @@ $('copyT').onclick=async()=>{confirmAll();const t=$('out').textContent;try{await
 function saveImg(f,b){const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);flash(b,'이미지를 저장했습니다',2600)}
 /* 이미지 복사: PC 카톡에서는 붙여넣기만 하면 된다. 복사가 안 되는 브라우저에서는 저장한다 */
 async function copyImg(b,make){busy=true;b.textContent='이미지 만드는 중';try{await navigator.clipboard.write([new ClipboardItem({'image/png':make()})]);flash(b,PC?'복사됨, Ctrl+V':'복사됨',PC?2500:1600)}catch{saveImg(await make(),b)}}
-async function sendImg(b,make){if(PC||!navigator.canShare)return copyImg(b,make);const f=await make();if(!navigator.canShare({files:[f]}))return copyImg(b,make);try{await navigator.share({files:[f]});return true}catch(x){if(x.name!=='AbortError')saveImg(f,b);else return false}}
+async function sendImg(b,make){if(PC||!navigator.canShare)return copyImg(b,make);const f=await make();if(!navigator.canShare({files:[f]}))return copyImg(b,make);try{sharing=Date.now();await navigator.share({files:[f]});return true}catch(x){if(x.name!=='AbortError')saveImg(f,b);else return false}finally{sharing=0}}
 const sentOk=()=>{st.sent=1;keep()};
 $('copy').onclick=async e=>{confirmAll();await copyImg(e.currentTarget,boardFile);sentOk()};$('copy2').onclick=e=>copyImg(e.currentTarget,cardFile);
 $('share').onclick=async e=>{confirmAll();if(await sendImg(e.currentTarget,boardFile)!==false)sentOk()};
 $('share2').onclick=e=>sendImg(e.currentTarget,cardFile);
-document.addEventListener('visibilitychange',()=>{if(document.hidden||!C)return;const c=current();if(!manual&&(c[0]!==date||c[1]!==shift))openShift(...c);if(!W?.at||Date.now()-W.at>6e5){getWx();readRoster();newVer()}});
+let hidAt=0;
+document.addEventListener('visibilitychange',()=>{if(document.hidden){hidAt=Date.now();return}if(!C)return;
+ /* 글 칸을 누른 채 앱을 나갔다가 한참 뒤 돌아온 것은 적는 중으로 보지 않는다 */
+ if(Date.now()-hidAt>6e4&&!document.querySelector('dialog[open]'))document.activeElement?.blur();const c=current();if(!manual&&(c[0]!==date||c[1]!==shift))openShift(...c);if(!W?.at||Date.now()-W.at>6e5){getWx();readRoster()}newVer()});
 
-async function newVer(){try{const c=await(await fetch('config.json?t='+Date.now(),{cache:'no-store'})).json();if(!c.ver||c.ver===VER||sessionStorage.getItem('s1-johoe-re')===c.ver)return;sessionStorage.setItem('s1-johoe-re',c.ver);location.reload()}catch{}}
+/* 다른 휴대폰에 깔린 앱도 저절로 최신이 되게 한다(사용자 지시 2026-12-31). 열 때, 다시 띄울 때, 켜 둔 동안 3분마다 config.json의 ver를 보고
+   새 화면이 실제로 받아지는 것을 확인한 뒤에만 다시 연다. 글을 적거나 보내는 중이면 끝날 때까지 기다린다(적은 내용은 그때그때 저장돼 있다) */
+let newV='',verAt=0,sharing=0,upping=false;
+const calm=()=>!busy&&Date.now()-sharing>12e4&&!document.querySelector('dialog[open]')&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'');
+async function newVer(){if(Date.now()-verAt<3000)return;verAt=Date.now();try{const v=(await(await fetch('config.json?t='+Date.now(),{cache:'no-store'})).json()).ver;newV=v&&v!==VER?v:''}catch{}goNew()}
+async function goNew(){if(!newV||upping||document.hidden||!calm())return;upping=true;try{
+ const re=JSON.parse(sessionStorage.getItem('s1-johoe-re2')||'{}');if(re.v===newV&&Date.now()-re.at<6e4*re.n)return;
+ const t=await(await fetch(location.pathname+location.search,{cache:'reload'})).text();if(!t.includes(`VER='${newV}'`)||document.hidden||!calm())return;
+ sessionStorage.setItem('s1-johoe-re2',JSON.stringify({v:newV,at:Date.now(),n:re.v===newV?re.n*2:1}));
+ sessionStorage.setItem('s1-johoe-view',JSON.stringify({at:Date.now(),date,shift,manual,y:scrollY}));location.reload()}catch{}finally{upping=false}}
+setInterval(()=>{if(document.hidden||!C)return;if(newV)goNew();else if(Date.now()-verAt>18e4)newVer()},2e4);
+addEventListener('pageshow',e=>{if(e.persisted&&C)newVer()});addEventListener('online',()=>{if(C)newVer()});
+/* 최신화로 다시 열렸으면 보던 날짜와 자리로 돌아간다 */
+function back(){let v;try{v=JSON.parse(sessionStorage.getItem('s1-johoe-view'));sessionStorage.removeItem('s1-johoe-view')}catch{}if(!v||Date.now()-v.at>6e4)return null;setTimeout(()=>scrollTo(0,v.y),400);return v.manual?v:null}
 /* Report 화면은 10MB라 근무표와 관리지표가 든 부분만 받는다. Report가 바뀌었을 때(ver.txt)만 다시 받는다 */
 function parseDuty(t){const i=t.indexOf('/*DUTY_START*/'),j=t.indexOf('/*DUTY_END*/',i);if(i<0||j<0)return null;
  const m={};for(const x of t.slice(i,j).matchAll(/"(\d{4}-\d\d)":(\[\[[\s\S]*?\]\])/g))try{m[x[1]]=JSON.parse(x[2])}catch{return null}
@@ -433,7 +449,7 @@ async function readRoster(){
  if(!pref.seen){pref.seen=Object.fromEntries(noticeList().map(t=>[t,'']));save('s1-meet-pref',pref)}
  MeetSetup.init({report:()=>reportM,today:()=>kst().slice(0,10),changed:rosterChanged,conf:()=>C});
  MeetSite.init({conf:()=>C,own:()=>MeetSetup.own().src==='own',rows:()=>{const o=MeetSetup.own().m,m=C.other||MeetSetup.own().src==='own'?o:M,k=Object.keys(m).sort().pop();return k?m[k]:[]},changed:siteChanged});
- MeetCard.takeKey();openShift(...current());getWx();readRoster();
+ MeetCard.takeKey();const v=back();if(v)manual=true;openShift(...(v?[v.date,v.shift]:current()));getWx();readRoster();$('ver').textContent='앱 버전 '+VER;newVer();
 })();
 }
 </script></body></html>

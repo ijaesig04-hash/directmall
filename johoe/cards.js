@@ -39,8 +39,8 @@ const K=[[
 const Z=1.5,W=1080,M=36,X=80,XR=1000,CW=XR-X,F="Pret,system-ui,'Noto Sans KR',sans-serif",INK='#0f1827',SUB='#56617a',BLUE='#0033a0',LINE='#dbe2ef',CARD='#fbfcff',BG='#ebeff8';
 /* p = {week, day}(RISK.planAt), d = {date:'12월 30일', dow:'수요일', branch, tag} */
 function draw(p,d,img){if(img)return photo(p,d,img);
- const k=K[p.week][p.day],c=document.createElement('canvas'),g=c.getContext('2d');c.width=W;c.height=10;const h=paint(g,k,p,d,10,0),n=flex(k);
- const grow=Math.max(0,Math.min(44,(1400-h)/n)),H=paint(g,k,p,d,10,grow);c.width=W*Z;c.height=H*Z;g.scale(Z,Z);paint(g,k,p,d,H,grow);return c}
+ const k=K[p.week][p.day],c=document.createElement('canvas'),g=c.getContext('2d');c.width=W;c.height=10;const h=paint(g,k,p,d,10,0,0),n=flex(k);
+ const grow=Math.max(0,Math.min(110,(OH-h)/n)),sp=Math.max(0,OH-h-grow*n)/k.b.filter(b=>b[0]!=='sub').length;c.width=W*Z;c.height=OH*Z;g.scale(Z,Z);paint(g,k,p,d,OH,grow,sp);return c}
 /* 바탕과 머리줄 */
 function frame(g,p,d,H,must,box,line,put){
  g.textBaseline='alphabetic';g.fillStyle=BG;g.fillRect(0,0,W,H);
@@ -57,7 +57,7 @@ function tools(g){
  const line=(x,y,w,h,r,c,lw=2)=>{g.strokeStyle=c;g.lineWidth=lw;g.beginPath();g.roundRect(x+1,y+1,w-2,h-2,r-1);g.stroke()};
  const put=(t,x,y,z,w,f,al='left',max=0)=>{font(z,w);while(max&&z>26&&g.measureText(t).width>max)font(--z,w);g.fillStyle=f;g.textAlign=al;g.fillText(t,x,y);return g.measureText(t).width};
  return{box,line,put}}
-function paint(g,k,p,d,H,grow){
+function paint(g,k,p,d,H,grow,sp){
  const{box,line,put}=tools(g);
  const grad=(y,h,a,b)=>{const q=g.createLinearGradient(X,y,XR,y+h);q.addColorStop(0,a);q.addColorStop(1,b);return q};
  const row=(y,h)=>{box(X,y,CW,h,20,'#fff');line(X,y,CW,h,20,LINE)};
@@ -78,12 +78,13 @@ function paint(g,k,p,d,H,grow){
    else if(t==='warn'){box(cx-24,m-24,48,48,24,'#faf0e6');put('!',cx,m+11,32,800,'#a04f12','center')}
    else{g.strokeStyle='#a04f12';g.lineWidth=7;g.lineCap='round';g.beginPath();g.moveTo(cx-13,m-13);g.lineTo(cx+13,m+13);g.moveTo(cx+13,m-13);g.lineTo(cx-13,m+13);g.stroke()}
    put(s,X+98,m+13,36,700,INK,'left',CW-124);y+=h+14});
-  if(t!=='sub'&&t!=='txt')y+=10}
+  if(t!=='sub'&&t!=='txt')y+=10;if(t!=='sub')y+=sp}
  y+=8;const eh=64+k.e.length*54;box(X,y,CW,eh,30,grad(y,eh,BLUE,'#1a4fc0'));k.e.forEach((s,i)=>put(s,W/2,y+72+i*54,41,700,'#fff','center',CW-60));
  return y+eh+44+36}
-/* 기기에 넣어 둔 사진 카드에 같은 머리줄을 붙인다 */
-function photo(p,d,img){const c=document.createElement('canvas'),g=c.getContext('2d'),w=996,h=Math.round(w*img.height/img.width),H=192+h+40,{box,line,put}=tools(g);c.width=W*Z;c.height=H*Z;g.scale(Z,Z);
- frame(g,p,d,H,K[p.week][p.day].must,box,line,put);g.imageSmoothingQuality='high';g.beginPath();g.roundRect(M+2,38,W-2*M-4,H-76,28);g.clip();g.drawImage(img,(W-w)/2,192,w,h);return c}
+/* 기기에 넣어 둔 사진 카드에 같은 머리줄을 붙인다. 크기는 늘 보고 이미지(board.js)와 똑같은 OH */
+const OH=1836;
+function photo(p,d,img){const c=document.createElement('canvas'),g=c.getContext('2d'),w=996,H=OH,room=H-232,s=Math.min(1,room*img.width/img.height/w),iw=w*s,h=iw*img.height/img.width,{box,line,put}=tools(g);c.width=W*Z;c.height=H*Z;g.scale(Z,Z);
+ frame(g,p,d,H,K[p.week][p.day].must,box,line,put);g.imageSmoothingQuality='high';g.beginPath();g.roundRect(M+2,38,W-2*M-4,H-76,28);g.clip();g.drawImage(img,(W-iw)/2,192+(room-h)/2,iw,h);return c}
 /* 기기 안 보관 */
 const db=f=>new Promise((ok,no)=>{const r=indexedDB.open('s1-johoe',1);r.onupgradeneeded=()=>r.result.createObjectStore('cards');r.onerror=()=>no(r.error);r.onsuccess=()=>{const t=r.result.transaction('cards','readwrite'),q=f(t.objectStore('cards'));t.oncomplete=()=>{r.result.close();ok(q&&q.result)};t.onerror=t.onabort=()=>{r.result.close();no(t.error)}}});
 /* 현장 사진이 있는 카드(주차*6+요일). 이 카드는 사진 없이 내보내지 않는다(사용자 지시 2026-12-31) */
@@ -96,7 +97,7 @@ async function get(p){if(!hasKey())return null;await open();const b=await stored
 /* 푼 묶음을 한 장씩 나눠 넣는다 */
 async function load(b){const v=new DataView(b);let at=96;const B=[];for(let i=0;i<24;i++){const n=v.getUint32(i*4,true);B.push(new Blob([b.slice(at,at+n)],{type:'image/webp'}));at+=n}if(at!==b.byteLength)throw Error('card');
  MEM=B;try{await db(s=>{B.forEach((x,i)=>s.put(x,i))});try{localStorage.setItem(LP,PACK)}catch{}}catch{}try{await navigator.storage?.persist?.()}catch{}}
-const PACK='2',LK='s1-johoe-key',LP='s1-johoe-pack',ls=k=>{try{return localStorage.getItem(k)||''}catch{return''}};
+const PACK='3',LK='s1-johoe-key',LP='s1-johoe-pack',ls=k=>{try{return localStorage.getItem(k)||''}catch{return''}};
 const hasKey=()=>!!ls(LK);
 /* 시작 링크의 열쇠를 이 기기에 저장하고 주소에서 지운다. 카톡 안에서는 기본 브라우저로 넘어가야 하므로 지우지 않는다 */
 function takeKey(){const m=/[#&]k=([\w-]{43})(?:&|$)/.exec(location.hash);if(!m)return false;try{localStorage.setItem(LK,m[1]);localStorage.removeItem(LP)}catch{}MEM=null;if(!/KAKAOTALK/i.test(navigator.userAgent))history.replaceState(null,'',location.pathname+location.search);return true}
